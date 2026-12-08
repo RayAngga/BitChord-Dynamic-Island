@@ -1,5 +1,10 @@
 package com.music.bitchord.desktop
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.with
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -27,7 +32,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,23 +40,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.music.bitchord.data.lyrics.LyricLine
-import kotlinx.coroutines.delay
 
 /**
  * Mode Poni (Dynamic Island): pil lirik melayang di atas layar.
  * Jendela terpisah tanpa dekorasi, selalu di atas, di tengah atas layar utama.
- * Standby: pil kecil berisi not musik dan baris lirik berjalan (marquee).
+ * Standby: pil kecil berisi not musik dan baris lirik statis yang melipat (maks. 2 baris); bila tak ada lirik tersinkron, menampilkan judul lagu.
  * Hover: pil membesar dan menampilkan artwork, judul, artis, kontrol, dan progres.
  * Klik latar pil menampilkan jendela utama BitChord.
  */
@@ -74,30 +75,17 @@ fun DesktopIsland(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     val pillWidth by animateDpAsState(
-        targetValue = if (isHovered) 318.dp else 168.dp,
+        targetValue = if (isHovered) 318.dp else 300.dp,
         animationSpec = tween(250),
         label = "islandWidth",
     )
     val pillHeight by animateDpAsState(
-        targetValue = if (isHovered) 76.dp else 28.dp,
+        targetValue = if (isHovered) 76.dp else if (lyricLineCount > 1) 44.dp else 28.dp,
         animationSpec = tween(250),
         label = "islandHeight",
     )
-    var lyricOffsetPx by remember { mutableStateOf(0) }
-    var lyricWidthPx by remember { mutableStateOf(0) }
-    var marqueeWidthPx by remember { mutableStateOf(0) }
-    // Marquee berbasis loop delay(50): offset maju selangkah tiap 50 md; berhenti saat dijeda.
-    LaunchedEffect(currentLyric) {
-        lyricOffsetPx = 0
-        while (true) {
-            delay(50)
-            if (playback.isPlaying && currentLyric != null && lyricWidthPx > marqueeWidthPx) {
-                lyricOffsetPx -= 3
-                if (lyricOffsetPx < -lyricWidthPx) lyricOffsetPx = marqueeWidthPx
-            }
-        }
-    }
-    val progress = if (playback.durationMs > 0) {
+    var lyricLineCount by remember { mutableStateOf(1) }
+        val progress = if (playback.durationMs > 0) {
         (playback.positionMs.toFloat() / playback.durationMs.toFloat()).coerceIn(0f, 1f)
     } else {
         0f
@@ -205,30 +193,38 @@ fun DesktopIsland(
                             tint = Color.White,
                             modifier = Modifier.size(16.dp),
                         )
-                        if (currentLyric != null) {
+                        val standbyText = currentLyric ?: song?.title
+                        if (standbyText != null) {
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
                                     .padding(start = 8.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .onSizeChanged { marqueeWidthPx = it.width },
-                            ) {
+) {
+                                AnimatedContent(
+                                targetState = standbyText,
+                                transitionSpec = {
+                                slideInVertically(animationSpec = tween(220)) { it } + fadeIn(animationSpec = tween(220)) with fadeOut(animationSpec = tween(150))
+
+                                },
+                                label = "islandLyric",
+                                ) { lyric ->
                                 Text(
-                                    text = currentLyric,
-                                    color = Color.White,
-                                    fontSize = 12.sp,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Visible,
-                                    onTextLayout = { lyricWidthPx = it.size.width },
-                                    modifier = Modifier
-                                        .offset { IntOffset(lyricOffsetPx, 0) }
+                                text = lyric ?: "",
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                maxLines = 2,
+                                softWrap = true,
+                                overflow = TextOverflow.Ellipsis,
+                                onTextLayout = { lyricLineCount = it.lineCount },
                                 )
-                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+}
 }
