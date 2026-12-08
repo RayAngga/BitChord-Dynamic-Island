@@ -1,26 +1,104 @@
-# BitChord-Dynamic-Island (Fork Indonesia — Windows)
+# BitChord-Dynamic-Island
 
-Fork pribadi dari BitChord (kushagrasinghx/BitChord) berbasis kode desktop Kotlin v1.8, difokuskan untuk Windows, dengan perbaikan bug dan fitur Mode Poni. Branch utama fork ini: kotlin-desktop.
+**Bahasa Indonesia** | [English version below](#english)
 
-## Yang Berubah di Fork Ini
+Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dynamic Island)**: pil lirik melayang di atas-tengah layar, mirip Dynamic Island. Fokus fork ini: memperbaiki bug versi 1.8 dan menambahkan fitur poni.
 
-1. Perbaikan cek pembaruan: pemeriksa update desktop sekarang menunjuk ke rilis fork ini sendiri (sebelumnya ke repo upstream yang rilis terbarunya hanya berisi Android, jadi pengguna Windows diarahkan ke halaman yang salah).
-2. Perbaikan lirik macet: lirik yang berhenti bergerak saat jendela aplikasi tidak fokus kini dijaga watchdog timer yang mengambil sampel posisi putar tiap 250 ms, jadi lirik tetap berjalan selama lagu diputar.
-3. Perbaikan Not Responding saat putar pertama: pemeriksaan mesin analisis audio (yang mengekstrak DLL native dan model saat pertama dipakai) dipindah dari thread UI ke thread pekerja, dan dipanaskan di latar belakang saat aplikasi mulai — sebelumnya langkah ini memblokir UI sampai aplikasi dianggap Not Responding pada pemutaran pertama.
-4. Fokus Windows saja: modul aplikasi Android (folder app/, 436 berkas) dan workflow Android dihapus; workflow rilis kini hanya membangun Windows (.msi, .exe installer, .zip) dan gagal bila berkas Windows tidak dihasilkan.
-5. Fitur Mode Poni (Dynamic Island): pil kecil melayang di tengah atas layar, selalu di atas aplikasi lain. Saat diam hanya menampilkan baris lirik yang sedang berjalan; saat kursor diarahkan, pil melebar menampilkan sampul, judul, artis, tombol sebelumnya/putar-jeda/berikutnya, dan bilah progres. Klik pil untuk menampilkan jendela utama. Aktifkan lewat Pengaturan → Mode Poni (Dynamic Island). Mati secara bawaan.
+![BitChord-Dynamic-Island](docs/screenshots/app-lirik-poni.png)
 
-## Unduhan
+## Mode Poni (Dynamic Island)
 
-- Windows: belum ada rilis resmi dari fork ini (masih tahap penyempurnaan). Nantinya tersedia di halaman Releases fork ini.
-- Android: gunakan rilis resmi upstream: https://github.com/kushagrasinghx/BitChord/releases
-- iPhone: fork ini khusus Windows; versi iOS tidak disediakan di sini.
+- Pil kecil selalu paling atas di atas-tengah layar, menampilkan baris lirik yang sedang dimainkan sebagai ticker menyamping yang mulus.
+- Arahkan kursor ke pil: pil melebar menampilkan sampul, judul, artis, tombol lagu sebelumnya / putar-jeda / berikutnya, dan garis progres.
+- Klik pil di bagian mana saja: jendela utama terbuka.
+- Menutup jendela utama (tombol merah) membuat jendela **menyusut dengan animasi ke arah poni**; mengklik poni membuat jendela **melebar kembali**. Poni hanya tampil saat jendela utama tersembunyi, dan tetap aktif (lirik berjalan terus) selama aplikasi hidup di tray.
+- Poni tidak muncul sebagai jendela terpisah di Alt-Tab.
 
-## Catatan
+![Mode Poni melebar](docs/screenshots/poni-melebar.png)
 
-Kode desktop berbasis rilis v1.8 upstream (Compose Multiplatform/Kotlin). Lisensi mengikuti upstream (GPL-3.0). Kredit penuh untuk pengembang asli ada di README upstream di bawah ini.
+### Cara mengaktifkan Mode Poni
+
+1. Buka **Pengaturan**.
+2. Gulir ke seksi **Lainnya** (MISCELLANEOUS), tepat di bawah saklar **Ikon baki**.
+3. Nyalakan saklar **Mode Poni (Dynamic Island)**.
+4. Putar lagu, lalu sembunyikan jendela utama dengan tombol merah: poni muncul di atas-tengah layar.
+
+Sejak versi 1.9.1, Mode Poni **menyala secara bawaan** pada pemasangan baru. Matikan dari saklar yang sama bila tidak ingin dipakai.
+
+## Perbaikan bug (dari v1.8)
+
+1. Pemeriksa pembaruan kini menunjuk ke rilis fork ini, bukan lagi halaman rilis yang hanya berisi unduhan Android.
+2. Lirik tidak lagi macet saat jendela aplikasi tidak fokus.
+3. "Not Responding" saat pertama kali memutar lagu diperbaiki: pemeriksaan mesin analisis dipindah dari utas UI dan dipanaskan di latar saat aplikasi mulai.
+
+## Perubahan lain
+
+- Modul Android dibuang; repo ini khusus desktop (Windows). Untuk unduhan Android, gunakan rilis upstream.
+- Rilis Windows saja: `.msi`, `setup.exe`, dan `.zip` portabel.
+- Tidak ada versi iOS di fork ini.
+
+## Riwayat versi
+
+- **1.9.1** — Lirik tetap berjalan saat jendela tidak fokus; ticker lirik poni mulus; material jendela (Mica/Acrylic) dan saklar tampilan berfungsi lagi; poni tidak muncul di Alt-Tab; poni tetap aktif saat jendela utama tersembunyi; animasi jendela menyusut ke poni dan melebar kembali; Mode Poni menyala secara bawaan.
+- **1.9.0** — Rilis pertama: Mode Poni, tiga perbaikan bug di atas, repo khusus Windows.
+
+## Unduh
+
+Ambil installer dari halaman **Releases** repo ini (file `setup.exe`).
+
+Lisensi GPL-3.0, sama seperti proyek asalnya: [kushagrasinghx/BitChord](https://github.com/kushagrasinghx/BitChord).
 
 ---
+
+<a id="english"></a>
+
+## English
+
+BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on v1.8) featuring **Dynamic Island Mode ("Mode Poni")**: a floating lyric pill at the top-center of the screen. This fork focuses on fixing v1.8 bugs and adding the island.
+
+![BitChord-Dynamic-Island](docs/screenshots/app-lirik-poni.png)
+
+### Dynamic Island Mode
+
+- A small always-on-top pill at the top-center of the screen showing the current lyric line as a smooth sideways ticker.
+- Hover the pill to expand it: artwork, title, artist, previous / play-pause / next controls, and a progress bar.
+- Click anywhere on the pill to open the main window.
+- Closing the main window (red button) **animates it shrinking toward the island**; clicking the island **expands the window back**. The island is only visible while the main window is hidden, and it stays live (lyrics keep scrolling) while the app runs in the tray.
+- The island does not appear as a separate window in Alt-Tab.
+
+![Dynamic Island expanded](docs/screenshots/poni-melebar.png)
+
+### How to enable Dynamic Island Mode
+
+1. Open **Settings**.
+2. Scroll to the **MISCELLANEOUS** section, right below the **Tray icon** toggle.
+3. Turn on **Mode Poni (Dynamic Island)**.
+4. Play a song, then hide the main window with the red button: the pill appears at the top-center of the screen.
+
+Since version 1.9.1, Dynamic Island Mode is **enabled by default** on fresh installs. Turn it off from the same toggle if you don't want it.
+
+### Bug fixes (from v1.8)
+
+1. The update checker now points to this fork's releases instead of a release page with Android-only downloads.
+2. Lyrics no longer freeze when the app window loses focus.
+3. Fixed "Not Responding" on first play: the analysis-engine check was moved off the UI thread and is warmed up in the background at startup.
+
+### Other changes
+
+- The Android module was removed; this repo is desktop-only (Windows). For Android downloads, use the upstream releases.
+- Windows releases only: `.msi`, `setup.exe`, and portable `.zip`.
+- No iOS version in this fork.
+
+### Changelog
+
+- **1.9.1** — Lyrics keep moving while the window is unfocused; smooth island lyric ticker; window material (Mica/Acrylic) and the appearance toggles work again; island hidden from Alt-Tab; island stays live while the main window is hidden; window-to-island morph animation; Dynamic Island Mode on by default.
+- **1.9.0** — First release: Dynamic Island Mode, the three bug fixes above, Windows-only repo.
+
+### Download
+
+Get the installer from this repo's **Releases** page (the `setup.exe` file).
+
+GPL-3.0, same as the original project: [kushagrasinghx/BitChord](https://github.com/kushagrasinghx/BitChord).
 
 <div align="center">
 
