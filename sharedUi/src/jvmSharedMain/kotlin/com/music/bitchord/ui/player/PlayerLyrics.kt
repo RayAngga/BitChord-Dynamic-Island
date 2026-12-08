@@ -637,6 +637,28 @@ private fun rememberLyricClock(
     LaunchedEffect(engine, playhead, isPlaying, foreground) {
         if (!isPlaying || !foreground) return@LaunchedEffect
         engine.restart()
+        // Frames stall when the window loses focus or sits on another
+        // monitor, while playback keeps going: the clock then freezes even
+        // though the song does not. This watchdog wakes every 250 ms and, if no
+        // frame has advanced the clock for more than 300 ms, advances it from
+        // the playhead instead, through the same engine.frame entry point.
+        var lastFrameNanos = System.nanoTime()
+        launch {
+            while (true) {
+                delay(250)
+                val now = System.nanoTime()
+                if (now - lastFrameNanos > 300_000_000L) {
+                    val sampledAt = playhead.sampledAtNanos
+                    clock.longValue = engine.frame(
+                        nowMs = nanosToMs(now),
+                        reportedMs = playhead.positionMs,
+                        sampledAtMs = if (sampledAt > 0L) nanosToMs(sampledAt) else Double.NaN,
+                        discontinuity = playhead.discontinuity,
+                    )
+                    lastFrameNanos = now
+                }
+            }
+        }
         while (true) {
             withFrameNanos { frameNanos ->
                 // Readings are stamped on the System.nanoTime clock. The frame
@@ -645,6 +667,7 @@ private fun rememberLyricClock(
                 // two are seconds apart and the real clock is used instead.
                 val system = System.nanoTime()
                 val now = if (abs(system - frameNanos) < SAME_CLOCK_NANOS) frameNanos else system
+                lastFrameNanos = now
                 val sampledAt = playhead.sampledAtNanos
                 clock.longValue = engine.frame(
                     nowMs = nanosToMs(now),
