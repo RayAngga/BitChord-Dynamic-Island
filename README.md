@@ -14,6 +14,7 @@ Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dyn
 - Poni tidak muncul sebagai jendela terpisah di Alt-Tab.
 
 ![Mode Poni melebar](docs/screenshots/poni-animasi.gif)
+![Morph jendela utama menjadi poni](docs/screenshots/poni-morph.gif)
 
 ### Cara mengaktifkan Mode Poni
 
@@ -65,6 +66,7 @@ BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on
 - The island does not appear as a separate window in Alt-Tab.
 
 ![Dynamic Island expanded](docs/screenshots/poni-animasi.gif)
+![Main window morphing into the island](docs/screenshots/poni-morph.gif)
 
 ### How to enable Dynamic Island Mode
 
