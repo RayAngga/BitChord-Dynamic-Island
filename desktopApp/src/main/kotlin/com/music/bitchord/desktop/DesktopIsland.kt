@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.music.bitchord.data.lyrics.LyricLine
+private const val ISLAND_WINDOW_TITLE = "BitChord - Mode Poni"
 
 /**
  * Mode Poni (Dynamic Island): pil lirik melayang di atas layar.
@@ -100,7 +102,7 @@ fun DesktopIsland(
     }
     Window(
         onCloseRequest = {},
-        title = "BitChord - Mode Poni",
+        title = ISLAND_WINDOW_TITLE,
         state = rememberWindowState(
             position = WindowPosition(Alignment.TopCenter),
             size = DpSize(340.dp, 120.dp),
@@ -110,6 +112,10 @@ fun DesktopIsland(
         resizable = false,
         alwaysOnTop = true,
     ) {
+    // Hide from Alt-Tab/taskbar: mark the island a tool window once, when it is created.
+    LaunchedEffect(Unit) {
+      DesktopWindowsFrame.setToolWindow(ISLAND_WINDOW_TITLE)
+    }
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Box(
                 modifier = Modifier

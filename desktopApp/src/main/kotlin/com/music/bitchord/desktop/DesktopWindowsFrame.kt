@@ -38,6 +38,25 @@ internal object DesktopWindowsFrame {
         return false
     }
 
+    /**
+     * Marks the window named [title] as a tool window so it no longer shows in Alt-Tab or as its own taskbar app.
+      * Unlike [install], this is not gated on [installed]: the island is a separate window, and the main window may not be installed yet when the island appears.
+       * Retries while the island window is still being created.
+        */
+        suspend fun setToolWindow(title: String): Boolean {
+        if (!available) return false
+        repeat(INSTALL_ATTEMPTS) {
+        val applied = runCatching { nativeSetToolWindow(title) }.getOrElse {
+        DesktopTrackLog.log("native Windows frame set tool window failed: ${it.message}")
+        false
+        }
+        if (applied) return true
+        delay(INSTALL_RETRY_MILLIS)
+        }
+        DesktopTrackLog.log("native Windows frame could not find the visible island window")
+        return false
+  }
+
     fun minimize(): Boolean = installed && runCatching { nativeMinimize() }.getOrDefault(false)
 
     fun toggleMaximize(): Boolean =
@@ -64,6 +83,9 @@ internal object DesktopWindowsFrame {
 
     @JvmStatic
     private external fun nativeInstall(title: String): Boolean
+
+    @JvmStatic
+    private external fun nativeSetToolWindow(title: String): Boolean
 
     @JvmStatic
     private external fun nativeMinimize(): Boolean

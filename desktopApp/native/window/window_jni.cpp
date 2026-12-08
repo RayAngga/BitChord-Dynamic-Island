@@ -61,6 +61,31 @@ HWND find_window(JNIEnv* env, jstring title) {
     return context.found;
 }
 
+// Like find_window, but always by title: find_window returns the cached main window once it is installed, which is the wrong window for the island.
+HWND find_window_by_title(JNIEnv* env, jstring title) {
+    const jchar* chars = env->GetStringChars(title, nullptr);
+    const jsize length = env->GetStringLength(title);
+    std::wstring wanted(reinterpret_cast<const wchar_t*>(chars), static_cast<size_t>(length));
+    env->ReleaseStringChars(title, chars);
+    FindContext context{wanted.c_str(), nullptr};
+    EnumWindows(find_own_window, reinterpret_cast<LPARAM>(&context));
+    return context.found;
+}
+
+// Turns a window into a tool window so it no longer shows in Alt-Tab or as its own taskbar app: adds WS_EX_TOOLWINDOW and drops WS_EX_APPWINDOW, then re-applies the frame so the shell notices immediately.
+bool set_tool_window(HWND window) {
+    if (window == nullptr || !IsWindow(window)) return false;
+    const LONG_PTR style = GetWindowLongPtrW(window, GWL_EXSTYLE);
+    if (style == 0 && GetLastError() != ERROR_SUCCESS) return false;
+    const LONG_PTR updated = (style | WS_EX_TOOLWINDOW) & ~static_cast<LONG_PTR>(WS_EX_APPWINDOW);
+    if (SetWindowLongPtrW(window, GWL_EXSTYLE, updated) == 0 && GetLastError() != ERROR_SUCCESS) return false;
+    SetWindowPos(window, nullptr, 0, 0, 0, 0,
+    SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+return true;
+)
+
+
+
 int resize_border(HWND window, bool horizontal) {
     const UINT dpi = GetDpiForWindow(window);
     const int frame = GetSystemMetricsForDpi(horizontal ? SM_CXFRAME : SM_CYFRAME, dpi);
@@ -706,6 +731,12 @@ Java_com_music_bitchord_desktop_DesktopWindowsFrame_nativeInstall(
     JNIEnv* env, jclass, jstring title) {
     return install_frame(find_window(env, title)) ? JNI_TRUE : JNI_FALSE;
 }
+
+JNIEXPORT jboolean JNICALL
+Java_com_music_bitchord_desktop_DesktopWindowsFrame_nativeSetToolWindow(
+    JNIEnv* env, jclass, jstring title) {
+        return set_tool_window(find_window_by_title(env, title)) ? JNI_TRUE : JNI_FALSE;
+)
 
 JNIEXPORT jboolean JNICALL
 Java_com_music_bitchord_desktop_DesktopWindowsFrame_nativeMinimize(JNIEnv*, jclass) {
