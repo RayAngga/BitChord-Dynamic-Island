@@ -4,7 +4,6 @@
 
 Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dynamic Island)**: pil lirik melayang di atas-tengah layar, mirip Dynamic Island. Fokus fork ini: memperbaiki bug versi 1.8 dan menambahkan fitur poni.
 
-![BitChord-Dynamic-Island](docs/screenshots/app-lirik-poni.png)
 
 ## Mode Poni (Dynamic Island)
 
@@ -14,7 +13,7 @@ Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dyn
 - Menutup jendela utama (tombol merah) membuat jendela **menyusut dengan animasi ke arah poni**; mengklik poni membuat jendela **melebar kembali**. Poni hanya tampil saat jendela utama tersembunyi, dan tetap aktif (lirik berjalan terus) selama aplikasi hidup di tray.
 - Poni tidak muncul sebagai jendela terpisah di Alt-Tab.
 
-![Mode Poni melebar](docs/screenshots/poni-melebar.png)
+![Mode Poni melebar](docs/screenshots/poni-animasi.gif)
 
 ### Cara mengaktifkan Mode Poni
 
@@ -56,7 +55,6 @@ Lisensi GPL-3.0, sama seperti proyek asalnya: [kushagrasinghx/BitChord](https://
 
 BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on v1.8) featuring **Dynamic Island Mode ("Mode Poni")**: a floating lyric pill at the top-center of the screen. This fork focuses on fixing v1.8 bugs and adding the island.
 
-![BitChord-Dynamic-Island](docs/screenshots/app-lirik-poni.png)
 
 ### Dynamic Island Mode
 
@@ -66,7 +64,7 @@ BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on
 - Closing the main window (red button) **animates it shrinking toward the island**; clicking the island **expands the window back**. The island is only visible while the main window is hidden, and it stays live (lyrics keep scrolling) while the app runs in the tray.
 - The island does not appear as a separate window in Alt-Tab.
 
-![Dynamic Island expanded](docs/screenshots/poni-melebar.png)
+![Dynamic Island expanded](docs/screenshots/poni-animasi.gif)
 
 ### How to enable Dynamic Island Mode
 
