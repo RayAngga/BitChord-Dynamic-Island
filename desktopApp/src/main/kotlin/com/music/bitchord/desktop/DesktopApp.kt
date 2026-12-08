@@ -2351,8 +2351,10 @@ fun BitChordDesktopApp() {
     }
 
     LaunchedEffect(Unit) {
-        // Unpacks the analyser and its models on first run.
-        DesktopAnalysisRuntime.ensureStarted()
+        // Unpacks the analyser and its models on first run, off the UI thread:
+        // the first read of `available` is what unpacks and loads the native
+        // analyser, and on a cold first run that can take minutes.
+        withContext(Dispatchers.IO) { DesktopAnalysisRuntime.available }
         DesktopHorizontalScroll.install()
         localSongs = withContext(Dispatchers.IO) { DesktopLocalMusic.scan() }
         // A download record is a claim about a folder this app does not own, so it can outlive the

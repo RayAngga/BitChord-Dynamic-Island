@@ -104,12 +104,7 @@ internal class DesktopTrackAnalyzer(
         if (trackId.isBlank()) return
         if (durationSeconds <= 0) return
         if (stopped()) return
-        if (!DesktopAnalysisRuntime.available) {
-            if (warnedNoAnalyser.compareAndSet(false, true)) {
-                DesktopTrackLog.log("automix: this build has no analyser, so nothing will be measured")
-            }
-            return
-        }
+        
         if (results.containsKey(trackId) || restored(trackId) != null) return
         // Asked every tick; a track that just failed is not resolved and decoded again each time.
         failedAt[trackId]?.let { if (System.currentTimeMillis() - it < RETRY_AFTER_MS) return }
@@ -123,10 +118,21 @@ internal class DesktopTrackAnalyzer(
 
         worker.execute {
             run {
-                if (stopped()) {
-                    running.remove(trackId)
-                    return@execute
-                }
+                        if (stopped()) {
+            running.remove(trackId)
+            return@execute
+        }
+        // The first read unpacks and loads the native analyser, which can
+        // take minutes on a cold first run; do it here on the worker thread,
+        // never on the thread that asked for the analysis (often the UI
+        // thread on first Play).
+        if (!DesktopAnalysisRuntime.available) {
+            if (warnedNoAnalyser.compareAndSet(false, true)) {
+                DesktopTrackLog.log("automix: this build has no analyser, so nothing will be measured")
+            }
+            running.remove(trackId)
+            return@execute
+        }
                 // Android's rule: the lowest rung yields to playback rather than competing for a
                 // core, and the thread count stays the speed knob for the other two.
                 Thread.currentThread().priority =
