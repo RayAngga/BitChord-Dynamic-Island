@@ -655,6 +655,7 @@ fun BitChordDesktopApp() {
     var crossfadeSeconds by remember { mutableStateOf(persistence.string("crossfade_seconds", "0").toIntOrNull()?.coerceIn(0, 12) ?: 0) }
     var downloadQuality by remember { mutableStateOf(persistence.string("download_quality", "LOSSLESS")) }
     var trayIconEnabled by remember { mutableStateOf(persistence.boolean("tray_icon", true)) }
+    var dynamicIslandEnabled by remember { mutableStateOf(persistence.boolean("dynamic_island", false)) }
     var closeToTray by remember { mutableStateOf(persistence.boolean("close_to_tray", true)) }
     // The three the FFmpeg engine unlocked: none of them could exist while JavaFX owned the decode,
     // because none of them can be done without the samples themselves.
@@ -2786,6 +2787,15 @@ fun BitChordDesktopApp() {
 
     // What the player and the lyrics column beside the page both read, worked out once for the two.
     val sharedLyrics = lyrics?.lines
+    if (dynamicIslandEnabled) {
+        DesktopIsland(
+            playback = playback,
+            lyricLines = sharedLyrics,
+            onTogglePlayPause = { if (selectedSong != null) togglePlayPauseFromUser() },
+            onNext = { playNext() },
+            onPrevious = { playPrevious() },
+        )
+    }
     val sharedLyricsSource = remember(lyrics) { lyrics?.source?.let(::lyricsSourceNamed) }
     val sharedLyricsUnavailable = !lyricsLoading && sharedLyrics.isNullOrEmpty()
     val providerStates = remember(lyricsOrder, lyricsOn, sharedLyricsSource, lyricsLoading) {
@@ -3500,7 +3510,12 @@ fun BitChordDesktopApp() {
                                         trayIconEnabled = it
                                         persistence.saveBoolean("tray_icon", it)
                                     },
-                                    downloadQuality = downloadQuality,
+                                                dynamicIslandEnabled = dynamicIslandEnabled,
+            onDynamicIslandChange = {
+                dynamicIslandEnabled = it
+                persistence.saveBoolean("dynamic_island", it)
+            },
+            downloadQuality = downloadQuality,
                                     onDownloadQualityChange = {
                                         downloadQuality = it
                                         persistence.saveString("download_quality", it)
@@ -5340,7 +5355,9 @@ private fun DesktopSettingsScreen(
     trayIconEnabled: Boolean,
     closeToTray: Boolean,
     onCloseToTrayChange: (Boolean) -> Unit,
-    onTrayIconChange: (Boolean) -> Unit,
+        onTrayIconChange: (Boolean) -> Unit,
+    dynamicIslandEnabled: Boolean,
+    onDynamicIslandChange: (Boolean) -> Unit,
     spatialAudio: Boolean,
     onSpatialAudioChange: (Boolean) -> Unit,
     dolbyAtmos: Boolean,
@@ -5804,7 +5821,16 @@ private fun DesktopSettingsScreen(
                         trayIconEnabled,
                         onTrayIconChange,
                     )
-                    if (trayIconEnabled) {
+                    SettingsToggle(
+                    DesktopStrings["d_dynamic_island", "Mode Poni (Dynamic Island)"],
+                    DesktopStrings[
+                        "d_dynamic_island_desc",
+                        "Pil lirik melayang di atas layar",
+                    ],
+                    dynamicIslandEnabled,
+                    onDynamicIslandChange,
+                )
+                if (trayIconEnabled) {
                         SettingsToggle(
                             DesktopStrings["d_keep_playing_when_closed", "Keep playing when closed"],
                             DesktopStrings[
