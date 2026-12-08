@@ -6050,7 +6050,7 @@ private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
     Text(
         text = buildAnnotatedString {
             append("bitchord $version  ")
-            withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx/BitChord", linkStyles)) {
+            withLink(LinkAnnotation.Url("https://github.com/RayAngga/BitChord-Dynamic-Island", linkStyles)) {
                 append("GitHub")
             }
             append("  ")
