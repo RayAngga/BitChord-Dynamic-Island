@@ -31,7 +31,13 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.VolumeDown
+import androidx.compose.material.icons.filled.VolumeOff
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,7 +60,7 @@ import com.music.bitchord.data.lyrics.LyricLine
  * Mode Poni (Dynamic Island): pil lirik melayang di atas layar.
  * Jendela terpisah tanpa dekorasi, selalu di atas, di tengah atas layar utama.
  * Standby: pil kecil berisi not musik dan baris lirik statis yang melipat (maks. 2 baris); bila tak ada lirik tersinkron, menampilkan judul lagu.
- * Hover: pil membesar dan menampilkan artwork, judul, artis, kontrol, dan progres.
+ * Hover: pil membesar dan menampilkan artwork, judul, artis, kontrol, progres, dan volume.
  * Klik latar pil menampilkan jendela utama BitChord.
  */
 @Composable
@@ -66,6 +72,8 @@ fun DesktopIsland(
     onPrevious: () -> Unit,
 ) {
     val song = playback.song
+    // Volume dari host's own level, so the pill and the main window's slider always read the same state.
+    val volume by DesktopPlayerHost.volume.level.collectAsState()
     val currentLyric = remember(lyricLines, playback.positionMs) {
         lyricLines?.let { lines ->
             val index = lines.indexOfLast { it.timeMs <= playback.positionMs }
@@ -80,7 +88,7 @@ fun DesktopIsland(
         label = "islandWidth",
     )
     val pillHeight by animateDpAsState(
-        targetValue = if (isHovered) 76.dp else if (lyricLineCount > 1) 44.dp else 28.dp,
+        targetValue = if (isHovered) 104.dp else if (lyricLineCount > 1) 44.dp else 28.dp,
         animationSpec = tween(250),
         label = "islandHeight",
     )
@@ -95,7 +103,7 @@ fun DesktopIsland(
         title = "BitChord - Mode Poni",
         state = rememberWindowState(
             position = WindowPosition(Alignment.TopCenter),
-            size = DpSize(340.dp, 96.dp),
+            size = DpSize(340.dp, 120.dp),
         ),
         undecorated = true,
         transparent = true,
@@ -180,6 +188,35 @@ fun DesktopIsland(
                                     .height(2.dp)
                                     .background(Color.White),
                             )
+                        }
+                        Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        ) {
+                        Icon(
+                        imageVector = when {
+                        volume <= 0f -> Icons.Default.VolumeOff
+                        volume < 0.5f -> Icons.Default.VolumeDown
+                        else -> Icons.Default.VolumeUp
+                        },
+                        contentDescription = "Volume",
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                        )
+                        Slider(
+                        value = volume,
+                        onValueChange = {
+                        val level = it.coerceIn(0f, 1f)
+                        DesktopPlayerHost.volume.set(level)
+                        // Also write the level directly: the main window's onVolumeChange replacement only updates its own state, and its SideEffect may not run while that window is hidden.
+                        DesktopPlayerHost.volumeLevel.value = level},
+                        modifier = Modifier.weight(1f).padding(start = 8.dp),
+                        colors = SliderDefaults.colors(
+                        thumbColor = Color.White,
+                        activeTrackColor = Color.White,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.25f),
+                        ),
+                        )
                         }
                     }
                 } else {
