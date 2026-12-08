@@ -608,6 +608,7 @@ private fun rememberLyricClock(
         mutableLongStateOf(Snapshot.withoutReadObservation { playhead.positionMs })
     }
     val engine = remember(trackKey) { LyricClock(clock.longValue) }
+    val lastFrameAtNanos= remember(trackKey) { mutableLongStateOf(System.nanoTime()) }
 
     // Not moving: each reading is the truth, including a seek made while paused.
     // Followed off the snapshot rather than read here, so a reading recomposes
@@ -642,23 +643,6 @@ private fun rememberLyricClock(
         // though the song does not. This watchdog wakes every 250 ms and, if no
         // frame has advanced the clock for more than 300 ms, advances it from
         // the playhead instead, through the same engine.frame entry point.
-        var lastFrameNanos = System.nanoTime()
-        launch {
-            while (true) {
-                delay(250)
-                val now = System.nanoTime()
-                if (now - lastFrameNanos > 300_000_000L) {
-                    val sampledAt = playhead.sampledAtNanos
-                    clock.longValue = engine.frame(
-                        nowMs = nanosToMs(now),
-                        reportedMs = playhead.positionMs,
-                        sampledAtMs = if (sampledAt > 0L) nanosToMs(sampledAt) else Double.NaN,
-                        discontinuity = playhead.discontinuity,
-                    )
-                    lastFrameNanos = now
-                }
-            }
-        }
         while (true) {
             withFrameNanos { frameNanos ->
                 // Readings are stamped on the System.nanoTime clock. The frame
@@ -667,7 +651,7 @@ private fun rememberLyricClock(
                 // two are seconds apart and the real clock is used instead.
                 val system = System.nanoTime()
                 val now = if (abs(system - frameNanos) < SAME_CLOCK_NANOS) frameNanos else system
-                lastFrameNanos = now
+                lastFrameNanos.longValue = now
                 val sampledAt = playhead.sampledAtNanos
                 clock.longValue = engine.frame(
                     nowMs = nanosToMs(now),
@@ -675,6 +659,19 @@ private fun rememberLyricClock(
                     sampledAtMs = if (sampledAt > 0L) nanosToMs(sampledAt) else Double.NaN,
                     discontinuity = playhead.discontinuity,
                 )
+            }
+        }
+    }
+// Watchdog: runs while playing, not gated by foreground.
+    LaunchedEffect(engine, playhead, isPlaying) {
+        if (!isPlaying) return@LaunchedEffect
+            while (true) {
+            delay(250)
+            val now = System.nanoTime()
+            if (now - lastFrameAtNanos.longValue > 300_000_000L) {
+            val sampledAt = playhead.sampledAtNanos
+            clock.longValue = engine.frame(nowMs = nanosToMs(now), reportedMs = playhead.positionMs, sampledAtMs = if (sampledAt > 0L) nanosToMs(sampledAt) else Double.NaN, discontinuity = playhead.discontinuity
+                lastFrameAtNanos.longValue = now
             }
         }
     }
