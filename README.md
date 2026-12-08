@@ -1,3 +1,27 @@
+# BitChord-Dynamic-Island (Fork Indonesia — Windows)
+
+Fork pribadi dari BitChord (kushagrasinghx/BitChord) berbasis kode desktop Kotlin v1.8, difokuskan untuk Windows, dengan perbaikan bug dan fitur Mode Poni. Branch utama fork ini: kotlin-desktop.
+
+## Yang Berubah di Fork Ini
+
+1. Perbaikan cek pembaruan: pemeriksa update desktop sekarang menunjuk ke rilis fork ini sendiri (sebelumnya ke repo upstream yang rilis terbarunya hanya berisi Android, jadi pengguna Windows diarahkan ke halaman yang salah).
+2. Perbaikan lirik macet: lirik yang berhenti bergerak saat jendela aplikasi tidak fokus kini dijaga watchdog timer yang mengambil sampel posisi putar tiap 250 ms, jadi lirik tetap berjalan selama lagu diputar.
+3. Perbaikan Not Responding saat putar pertama: pemeriksaan mesin analisis audio (yang mengekstrak DLL native dan model saat pertama dipakai) dipindah dari thread UI ke thread pekerja, dan dipanaskan di latar belakang saat aplikasi mulai — sebelumnya langkah ini memblokir UI sampai aplikasi dianggap Not Responding pada pemutaran pertama.
+4. Fokus Windows saja: modul aplikasi Android (folder app/, 436 berkas) dan workflow Android dihapus; workflow rilis kini hanya membangun Windows (.msi, .exe installer, .zip) dan gagal bila berkas Windows tidak dihasilkan.
+5. Fitur Mode Poni (Dynamic Island): pil kecil melayang di tengah atas layar, selalu di atas aplikasi lain. Saat diam hanya menampilkan baris lirik yang sedang berjalan; saat kursor diarahkan, pil melebar menampilkan sampul, judul, artis, tombol sebelumnya/putar-jeda/berikutnya, dan bilah progres. Klik pil untuk menampilkan jendela utama. Aktifkan lewat Pengaturan → Mode Poni (Dynamic Island). Mati secara bawaan.
+
+## Unduhan
+
+- Windows: belum ada rilis resmi dari fork ini (masih tahap penyempurnaan). Nantinya tersedia di halaman Releases fork ini.
+- Android: gunakan rilis resmi upstream: https://github.com/kushagrasinghx/BitChord/releases
+- iPhone: fork ini khusus Windows; versi iOS tidak disediakan di sini.
+
+## Catatan
+
+Kode desktop berbasis rilis v1.8 upstream (Compose Multiplatform/Kotlin). Lisensi mengikuti upstream (GPL-3.0). Kredit penuh untuk pengembang asli ada di README upstream di bawah ini.
+
+---
+
 <div align="center">
 
 <br/>
