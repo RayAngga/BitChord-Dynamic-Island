@@ -2787,14 +2787,20 @@ fun BitChordDesktopApp() {
 
     // What the player and the lyrics column beside the page both read, worked out once for the two.
     val sharedLyrics = lyrics?.lines
-    if (dynamicIslandEnabled) {
-        DesktopIsland(
-            playback = playback,
-            lyricLines = sharedLyrics,
-            onTogglePlayPause = { if (selectedSong != null) togglePlayPauseFromUser() },
-            onNext = { playNext() },
-            onPrevious = { playPrevious() },
-        )
+    // Feed the island from the application level: the island Window lives
+    // outside the main window composition, so its inputs must keep flowing
+    // even when the main window is hidden and stops recomposing.
+    LaunchedEffect(playbackEngine) {
+      playbackEngine.state.collect { DesktopIslandFeed.publishPlayback(it) }
+    }
+    LaunchedEffect(lyrics) {
+      DesktopIslandFeed.publishLyricLines(lyrics?.lines)
+    }
+    SideEffect {
+      DesktopIslandFeed.publishEnabled(dynamicIslandEnabled)
+      DesktopIslandFeed.onTogglePlayPause = { if (selectedSong != null) togglePlayPauseFromUser() }
+      DesktopIslandFeed.onNext = { playNext() }
+      DesktopIslandFeed.onPrevious = { playPrevious() }
     }
     val sharedLyricsSource = remember(lyrics) { lyrics?.source?.let(::lyricsSourceNamed) }
     val sharedLyricsUnavailable = !lyricsLoading && sharedLyrics.isNullOrEmpty()

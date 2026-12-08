@@ -153,6 +153,20 @@ private fun desktopMain() = application {
             BitChordDesktopApp()
         }
     }
+  // The island Window lives at application level so its inputs keep
+  // flowing even when the main window is hidden in the tray.
+  val islandEnabled by DesktopIslandFeed.enabled.collectAsState()
+  if (islandEnabled) {
+    val islandPlayback by DesktopIslandFeed.playback.collectAsState()
+    val islandLyricLines by DesktopIslandFeed.lyricLines.collectAsState()
+    DesktopIsland(
+      playback = islandPlayback,
+      lyricLines = islandLyricLines,
+      onTogglePlayPause = DesktopIslandFeed.onTogglePlayPause,
+      onNext = DesktopIslandFeed.onNext,
+      onPrevious = DesktopIslandFeed.onPrevious,
+    )
+  }
 }
 
 private const val MIN_WINDOW_WIDTH_DP = 900.0
