@@ -220,9 +220,9 @@ fun DesktopIsland(
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Visible,
+                                    onTextLayout = { lyricWidthPx = it.size.width },
                                     modifier = Modifier
                                         .offset { IntOffset(lyricOffsetPx, 0) }
-                                        .onTextLayout { lyricWidthPx = it.size.width },
                                 )
                             }
                         }
