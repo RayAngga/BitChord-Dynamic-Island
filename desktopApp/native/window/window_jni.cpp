@@ -82,7 +82,7 @@ bool set_tool_window(HWND window) {
     SetWindowPos(window, nullptr, 0, 0, 0, 0,
     SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 return true;
-)
+}
 
 
 
@@ -736,7 +736,7 @@ JNIEXPORT jboolean JNICALL
 Java_com_music_bitchord_desktop_DesktopWindowsFrame_nativeSetToolWindow(
     JNIEnv* env, jclass, jstring title) {
         return set_tool_window(find_window_by_title(env, title)) ? JNI_TRUE : JNI_FALSE;
-)
+}
 
 JNIEXPORT jboolean JNICALL
 Java_com_music_bitchord_desktop_DesktopWindowsFrame_nativeMinimize(JNIEnv*, jclass) {
