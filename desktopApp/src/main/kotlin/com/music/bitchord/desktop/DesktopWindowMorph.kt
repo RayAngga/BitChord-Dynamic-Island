@@ -172,6 +172,7 @@ internal object DesktopWindowMorph {
                 )
                 DpOffset(screen.left + offset.x.dp, screen.top + offset.y.dp)
             }
+        is WindowPosition.PlatformDefault -> islandTopCenter(size)
         }
     }
 

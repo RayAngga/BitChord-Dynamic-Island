@@ -1,6 +1,7 @@
 package com.music.bitchord.desktop
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -65,6 +66,7 @@ private const val ISLAND_WINDOW_TITLE = "BitChord - Mode Poni"
  * Hover: pil membesar dan menampilkan artwork, judul, artis, kontrol, progres, dan volume.
  * Klik latar pil menampilkan jendela utama BitChord.
  */
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun DesktopIsland(
     playback: DesktopPlaybackState,
@@ -89,12 +91,12 @@ fun DesktopIsland(
         animationSpec = tween(250),
         label = "islandWidth",
     )
+    var lyricLineCount by remember { mutableStateOf(1) }
     val pillHeight by animateDpAsState(
         targetValue = if (isHovered) 104.dp else if (lyricLineCount > 1) 44.dp else 28.dp,
         animationSpec = tween(250),
         label = "islandHeight",
     )
-    var lyricLineCount by remember { mutableStateOf(1) }
         val progress = if (playback.durationMs > 0) {
         (playback.positionMs.toFloat() / playback.durationMs.toFloat()).coerceIn(0f, 1f)
     } else {

@@ -651,7 +651,7 @@ private fun rememberLyricClock(
                 // two are seconds apart and the real clock is used instead.
                 val system = System.nanoTime()
                 val now = if (abs(system - frameNanos) < SAME_CLOCK_NANOS) frameNanos else system
-                lastFrameNanos.longValue = now
+                lastFrameAtNanos.longValue = now
                 val sampledAt = playhead.sampledAtNanos
                 clock.longValue = engine.frame(
                     nowMs = nanosToMs(now),
@@ -670,7 +670,7 @@ private fun rememberLyricClock(
             val now = System.nanoTime()
             if (now - lastFrameAtNanos.longValue > 300_000_000L) {
             val sampledAt = playhead.sampledAtNanos
-            clock.longValue = engine.frame(nowMs = nanosToMs(now), reportedMs = playhead.positionMs, sampledAtMs = if (sampledAt > 0L) nanosToMs(sampledAt) else Double.NaN, discontinuity = playhead.discontinuity
+            clock.longValue = engine.frame(nowMs = nanosToMs(now), reportedMs = playhead.positionMs, sampledAtMs = if (sampledAt > 0L) nanosToMs(sampledAt) else Double.NaN, discontinuity = playhead.discontinuity)
                 lastFrameAtNanos.longValue = now
             }
         }
