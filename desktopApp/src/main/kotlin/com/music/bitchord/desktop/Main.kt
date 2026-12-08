@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -70,6 +71,9 @@ private fun desktopMain() = application {
     LaunchedEffect(state) {
         snapshotFlow { state.placement }.collect(DesktopWindowMode::adopt)
     }
+    // The window <-> island morph runs in a scope that outlives the main window being hidden.
+    val morphScope = rememberCoroutineScope()
+    LaunchedEffect(state) { DesktopWindowMorph.attach(state, morphScope) }
     Window(
         onCloseRequest = { if (DesktopWindowVisibility.onCloseRequest()) exitApplication() },
         visible = visible,
@@ -156,7 +160,7 @@ private fun desktopMain() = application {
   // The island Window lives at application level so its inputs keep
   // flowing even when the main window is hidden in the tray.
   val islandEnabled by DesktopIslandFeed.enabled.collectAsState()
-  if (islandEnabled) {
+  if (islandEnabled && !visible) {
     val islandPlayback by DesktopIslandFeed.playback.collectAsState()
     val islandLyricLines by DesktopIslandFeed.lyricLines.collectAsState()
     DesktopIsland(

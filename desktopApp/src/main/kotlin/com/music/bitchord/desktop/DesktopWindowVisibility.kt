@@ -18,6 +18,7 @@ internal object DesktopWindowVisibility {
     /** Brings the window back — from the tray menu, or the icon itself. */
     fun show() {
         _visible.value = true
+        DesktopWindowMorph.show()
     }
 
     /**
@@ -29,8 +30,11 @@ internal object DesktopWindowVisibility {
         // A window put away full-screen comes back full-screen with nothing on it, which reads as
         // the app having broken rather than as it having been hidden.
         DesktopWindowMode.exit()
-        _visible.value = false
-        DesktopTrackLog.log("window closed to the tray; playback continues")
+        val hidden: () -> Unit = {
+            _visible.value = false
+            DesktopTrackLog.log("window closed to the tray; playback continues")
+        }
+        if (!DesktopWindowMorph.hide(hidden)) hidden()
         return false
     }
 }
