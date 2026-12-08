@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">Rich Presence Discord, Last.fm et ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">Ne pas répéter les titres de cette session</string>
     <string name="d_downloaded_songs_will_appear_here">Les titres téléchargés apparaîtront ici.</string>
+    <string name="d_dynamic_island">Mode Poney (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">Pastille de paroles flottante au-dessus de l’écran</string>
     <string name="d_end_of_this_track">Fin de ce titre</string>
     <string name="d_everything_you_save_and_play">Tout ce que tu enregistres et écoutes</string>
     <string name="d_find_anything_in_youtube_music">Trouve tout dans YouTube Music</string>

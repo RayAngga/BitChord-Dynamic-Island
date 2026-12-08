@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">Discord Rich Presence, Last.fm и ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">Не повторять треки в этой сессии</string>
     <string name="d_downloaded_songs_will_appear_here">Загруженные треки появятся здесь.</string>
+    <string name="d_dynamic_island">Режим пони (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">Плавающая пилюля с текстом над экраном</string>
     <string name="d_end_of_this_track">Конец этого трека</string>
     <string name="d_everything_you_save_and_play">Всё, что вы сохраняете и слушаете</string>
     <string name="d_find_anything_in_youtube_music">Найдите что угодно в YouTube Music</string>

@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">Discord zengin durum, Last.fm ve ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">Bu oturumda şarkıları tekrarlama</string>
     <string name="d_downloaded_songs_will_appear_here">İndirilen şarkılar burada görünecek.</string>
+    <string name="d_dynamic_island">Pony Modu (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">Ekranın üzerinde süzülen şarkı sözü hapı</string>
     <string name="d_end_of_this_track">Bu parçanın sonu</string>
     <string name="d_everything_you_save_and_play">Kaydettiğin ve çaldığın her şey</string>
     <string name="d_find_anything_in_youtube_music">YouTube Music\'te her şeyi bul</string>

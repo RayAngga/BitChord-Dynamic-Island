@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">Discord रिच प्रेज़ेंस, Last.fm और ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">इस सत्र में गाने न दोहराएँ</string>
     <string name="d_downloaded_songs_will_appear_here">डाउनलोड किए गए गाने यहाँ दिखेंगे।</string>
+    <string name="d_dynamic_island">पोनी मोड (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">स्क्रीन के ऊपर तैरती हुई लिरिक्स पिल</string>
     <string name="d_end_of_this_track">इस ट्रैक का अंत</string>
     <string name="d_everything_you_save_and_play">जो कुछ आप सहेजते और सुनते हैं</string>
     <string name="d_find_anything_in_youtube_music">YouTube Music में कुछ भी खोजें</string>

@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">נוכחות עשירה ב-Discord, ‏Last.fm ו-ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">אל תחזור על שירים בפעילות הזו</string>
     <string name="d_downloaded_songs_will_appear_here">שירים שהורדו יופיעו כאן.</string>
+    <string name="d_dynamic_island">מצב פוני (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">גלולת מילים צפה מעל המסך</string>
     <string name="d_end_of_this_track">סוף הרצועה</string>
     <string name="d_everything_you_save_and_play">כל מה שאתה שומר ומשמיע</string>
     <string name="d_find_anything_in_youtube_music">מצא הכול ב-YouTube Music</string>

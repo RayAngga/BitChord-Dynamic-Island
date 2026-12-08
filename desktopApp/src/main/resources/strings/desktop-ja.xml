@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">Discord リッチプレゼンス、Last.fm、ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">このセッションで曲を繰り返さない</string>
     <string name="d_downloaded_songs_will_appear_here">ダウンロードした曲がここに表示されます。</string>
+    <string name="d_dynamic_island">ポニーモード (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">画面の上に浮かぶ歌詞ピル</string>
     <string name="d_end_of_this_track">この曲の終わり</string>
     <string name="d_everything_you_save_and_play">保存したものと再生したもののすべて</string>
     <string name="d_find_anything_in_youtube_music">YouTube Music で何でも探せます</string>

@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">Rich Presence Discorda, Last.fm i ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">Nie powtarzaj utworów w tej sesji</string>
     <string name="d_downloaded_songs_will_appear_here">Pobrane utwory pojawią się tutaj.</string>
+    <string name="d_dynamic_island">Tryb Pony (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">Pływająca pigułka z tekstem nad ekranem</string>
     <string name="d_end_of_this_track">Koniec tego utworu</string>
     <string name="d_everything_you_save_and_play">Wszystko, co zapisujesz i odtwarzasz</string>
     <string name="d_find_anything_in_youtube_music">Znajdź cokolwiek w YouTube Music</string>

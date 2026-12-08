@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">Rich Presence de Discord, Last.fm y ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">No repetir canciones en esta sesión</string>
     <string name="d_downloaded_songs_will_appear_here">Las canciones descargadas aparecerán aquí.</string>
+    <string name="d_dynamic_island">Modo Poni (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">Píldora flotante de letras sobre la pantalla</string>
     <string name="d_end_of_this_track">Fin de esta pista</string>
     <string name="d_everything_you_save_and_play">Todo lo que guardas y reproduces</string>
     <string name="d_find_anything_in_youtube_music">Encuentra lo que sea en YouTube Music</string>

@@ -22,6 +22,8 @@
     <string name="d_discord_rich_presence_last_fm_and_listenbrainz">Discord 丰富状态、Last.fm 和 ListenBrainz</string>
     <string name="d_dont_repeat_songs_in_current_session">本次会话不重复歌曲</string>
     <string name="d_downloaded_songs_will_appear_here">下载的歌曲会显示在这里。</string>
+    <string name="d_dynamic_island">小马模式 (Dynamic Island)</string>
+    <string name="d_dynamic_island_desc">屏幕上方浮动的歌词胶囊</string>
     <string name="d_end_of_this_track">本曲结束</string>
     <string name="d_everything_you_save_and_play">你保存和播放的一切</string>
     <string name="d_find_anything_in_youtube_music">在 YouTube Music 中搜索任何内容</string>
