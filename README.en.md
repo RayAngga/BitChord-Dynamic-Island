@@ -24,16 +24,17 @@ BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on
 
 ### Dynamic Island Mode
 
+![Dynamic Island expanded](docs/screenshots/poni-animasi.gif)
+
 - A small always-on-top pill at the top-center of the screen showing the current lyric line (1–2 full wrapped lines; lines change with a smooth slide-up, no sideways ticker).
 - Hover the pill to expand it: artwork, title, artist, previous / play-pause / next controls, and a progress bar.
 - Click anywhere on the pill to open the main window.
 - Closing the main window (red button) **snapshots the window; the snapshot shrinks at screen center, then flies up to the island position**; clicking the island **expands the window back**. The island is only visible while the main window is hidden, and it stays live (lyrics keep scrolling) while the app runs in the tray.
 - The island does not appear as a separate window in Alt-Tab.
 
-![Dynamic Island expanded](docs/screenshots/poni-animasi.gif)
-![Main window morphing into the island](docs/screenshots/poni-morph.gif)
-
 ### How to enable Dynamic Island Mode
+
+![Main window morphing into the island](docs/screenshots/poni-morph.gif)
 
 1. Open **Settings**.
 2. Scroll to the **MISCELLANEOUS** section, right below the **Tray icon** toggle.

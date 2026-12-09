@@ -24,16 +24,17 @@ Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dyn
 
 ## Mode Poni (Dynamic Island)
 
+![Mode Poni melebar](docs/screenshots/poni-animasi.gif)
+
 - Pil kecil selalu paling atas di atas-tengah layar, menampilkan baris lirik yang sedang dimainkan (1–2 baris utuh; baris berganti dengan geser naik halus, tanpa ticker menyamping).
 - Arahkan kursor ke pil: pil melebar menampilkan sampul, judul, artis, tombol lagu sebelumnya / putar-jeda / berikutnya, dan garis progres.
 - Klik pil di bagian mana saja: jendela utama terbuka.
 - Menutup jendela utama (tombol merah) membuat jendela **difoto, lalu fotonya menyusut di tengah layar dan terbang ke posisi poni**; mengklik poni membuat jendela **melebar kembali**. Poni hanya tampil saat jendela utama tersembunyi, dan tetap aktif (lirik berjalan terus) selama aplikasi hidup di tray.
 - Poni tidak muncul sebagai jendela terpisah di Alt-Tab.
 
-![Mode Poni melebar](docs/screenshots/poni-animasi.gif)
-![Morph jendela utama menjadi poni](docs/screenshots/poni-morph.gif)
-
 ### Cara mengaktifkan Mode Poni
+
+![Morph jendela utama menjadi poni](docs/screenshots/poni-morph.gif)
 
 1. Buka **Pengaturan**.
 2. Gulir ke seksi **Lainnya** (MISCELLANEOUS), tepat di bawah saklar **Ikon baki**.
