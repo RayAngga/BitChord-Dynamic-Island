@@ -17,8 +17,9 @@ internal object DesktopWindowVisibility {
 
     /** Brings the window back — from the tray menu, or the icon itself. */
     fun show() {
-        _visible.value = true
-        DesktopWindowMorph.show()
+        // The snapshot morph shows the window only once its photograph has grown
+        // back to the saved bounds; without a flight, show it at once.
+        if (!DesktopWindowMorph.show { _visible.value = true }) _visible.value = true
     }
 
     /**
