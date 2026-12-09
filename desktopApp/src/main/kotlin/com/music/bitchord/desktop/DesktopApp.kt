@@ -122,6 +122,7 @@ import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
@@ -2787,20 +2788,25 @@ fun BitChordDesktopApp() {
 
     // What the player and the lyrics column beside the page both read, worked out once for the two.
     val sharedLyrics = lyrics?.lines
-    // Feed the island from the application level: the island Window lives
-    // outside the main window composition, so its inputs must keep flowing
-    // even when the main window is hidden and stops recomposing.
-    LaunchedEffect(playbackEngine) {
-      playbackEngine.state.collect { DesktopIslandFeed.publishPlayback(it) }
-    }
-    LaunchedEffect(lyrics) {
-      DesktopIslandFeed.publishLyricLines(lyrics?.lines)
+    // The island feed itself is published from the application level now (see
+    // DesktopAppLevelEffects in Main.kt), so it keeps flowing while this window
+    // is hidden. What stays here is the queue, which this window owns, and the
+    // callbacks the island drives.
+    LaunchedEffect(liveQueue) {
+      DesktopIslandFeed.publishQueue(liveQueue.songs, liveQueue.index)
     }
     SideEffect {
+      DesktopPlaybackEngineHolder.register(playbackEngine)
       DesktopIslandFeed.publishEnabled(dynamicIslandEnabled)
       DesktopIslandFeed.onTogglePlayPause = { if (selectedSong != null) togglePlayPauseFromUser() }
       DesktopIslandFeed.onNext = { playNext() }
       DesktopIslandFeed.onPrevious = { playPrevious() }
+      DesktopIslandFeed.onPlayQueueIndex = { index ->
+        if (index in liveQueue.songs.indices) {
+          liveQueue = liveQueue.jumpTo(index)
+          playCurrent()
+        }
+      }
     }
     val sharedLyricsSource = remember(lyrics) { lyrics?.source?.let(::lyricsSourceNamed) }
     val sharedLyricsUnavailable = !lyricsLoading && sharedLyrics.isNullOrEmpty()
@@ -5836,6 +5842,7 @@ private fun DesktopSettingsScreen(
                     dynamicIslandEnabled,
                     onDynamicIslandChange,
                 )
+                    IslandMonitorRow()
                 if (trayIconEnabled) {
                         SettingsToggle(
                             DesktopStrings["d_keep_playing_when_closed", "Keep playing when closed"],
@@ -7307,6 +7314,51 @@ internal fun DesktopBareSlider(
         },
         modifier = modifier,
     )
+}
+
+@Composable
+private fun IslandMonitorRow() {
+  val title = DesktopStrings["island_monitor", "Monitor poni"]
+  val subtitle = DesktopStrings["island_monitor_desc", "Poni tampil di atas-tengah monitor ini"]
+  if (!settingsRowVisible(title, subtitle)) return
+  val monitors = DesktopIslandMonitor.availableMonitors()
+  val selected by DesktopIslandMonitor.selected.collectAsState()
+  val effectiveSelected = DesktopIslandMonitor.selectedIndex()
+  var expanded by remember { mutableStateOf(false) }
+  Row(
+    Modifier
+      .fillMaxWidth()
+      .desktopRowClickable { expanded = true }
+      .padding(vertical = 13.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(Modifier.weight(1f)) {
+      Text(title, style = MaterialTheme.typography.bodyLarge)
+      Text(subtitle, color = DesktopSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+    }
+    Box {
+      TextButton(onClick = { expanded = true }) {
+        Text(monitors.getOrNull(effectiveSelected)?.label ?: DesktopStrings["island_monitor_unknown", "Monitor tidak dikenal"])
+        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null)
+      }
+      DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        monitors.forEachIndexed { index, monitor ->
+          DropdownMenuItem(
+            text = { Text(monitor.label) },
+            onClick = {
+              DesktopIslandMonitor.select(index)
+              expanded = false
+            },
+            trailingIcon = if (index == effectiveSelected) {
+              { Icon(Icons.Rounded.Check, contentDescription = null) }
+            } else {
+              null
+            },
+          )
+        }
+      }
+    }
+  }
 }
 
 @Composable

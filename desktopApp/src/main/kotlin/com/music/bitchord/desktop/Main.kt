@@ -17,6 +17,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import bitchord.desktopapp.generated.resources.Res
 import bitchord.desktopapp.generated.resources.logo
@@ -74,6 +75,20 @@ private fun desktopMain() = application {
     // The window <-> island morph runs in a scope that outlives the main window being hidden.
     val morphScope = rememberCoroutineScope()
     LaunchedEffect(state) { DesktopWindowMorph.attach(state, morphScope) }
+    // Volume, lyrics and playback for the island are driven from the application level,
+    // so they keep working while the main window is hidden in the tray.
+    DesktopAppLevelEffects()
+    // The island window state lives here, so its position can follow the selected monitor.
+    val islandAnchor = DesktopIslandMonitor.islandTopCenter(ISLAND_WINDOW_SIZE)
+    val islandWindowState = rememberWindowState(
+        position = WindowPosition.Absolute(islandAnchor.x, islandAnchor.y),
+        size = ISLAND_WINDOW_SIZE,
+    )
+    val islandMonitorIndex by DesktopIslandMonitor.selected.collectAsState()
+    LaunchedEffect(islandMonitorIndex) {
+        val anchor = DesktopIslandMonitor.islandTopCenter(ISLAND_WINDOW_SIZE)
+        islandWindowState.position = WindowPosition.Absolute(anchor.x, anchor.y)
+    }
     Window(
         onCloseRequest = { if (DesktopWindowVisibility.onCloseRequest()) exitApplication() },
         visible = visible,
@@ -158,19 +173,25 @@ private fun desktopMain() = application {
         }
     }
   // The island Window lives at application level so its inputs keep
-  // flowing even when the main window is hidden in the tray.
+  // flowing even when the main window is hidden in the tray. It stays hidden
+  // while a morph snapshot is flying to or from it: the snapshot ends in a
+  // crossfade to the real pill.
   val islandEnabled by DesktopIslandFeed.enabled.collectAsState()
-  if (islandEnabled && !visible) {
+  val morphSuppressesIsland by DesktopWindowMorph.suppressIsland.collectAsState()
+  if (islandEnabled && !visible && !morphSuppressesIsland) {
     val islandPlayback by DesktopIslandFeed.playback.collectAsState()
     val islandLyricLines by DesktopIslandFeed.lyricLines.collectAsState()
     DesktopIsland(
       playback = islandPlayback,
-      lyricLines = islandLyricLines,
+      lyricLines = islandLyricLines.orEmpty(),
       onTogglePlayPause = DesktopIslandFeed.onTogglePlayPause,
       onNext = DesktopIslandFeed.onNext,
       onPrevious = DesktopIslandFeed.onPrevious,
+      windowState = islandWindowState,
     )
   }
+  // The snapshot overlay window that carries the morph photograph.
+  DesktopWindowMorph.MorphOverlayWindow()
 }
 
 private const val MIN_WINDOW_WIDTH_DP = 900.0
