@@ -32,7 +32,6 @@ BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on
 
 ![Dynamic Island expanded](docs/screenshots/poni-animasi.gif)
 ![Main window morphing into the island](docs/screenshots/poni-morph.gif)
-![BitChord-Dynamic-Island main window](docs/screenshots/app-lirik-poni.png)
 
 ### How to enable Dynamic Island Mode
 

@@ -32,7 +32,6 @@ Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dyn
 
 ![Mode Poni melebar](docs/screenshots/poni-animasi.gif)
 ![Morph jendela utama menjadi poni](docs/screenshots/poni-morph.gif)
-![Tampilan jendela utama BitChord-Dynamic-Island](docs/screenshots/app-lirik-poni.png)
 
 ### Cara mengaktifkan Mode Poni
 
