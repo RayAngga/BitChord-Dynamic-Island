@@ -4,6 +4,10 @@
 
 Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dynamic Island)**: pil lirik melayang di atas-tengah layar, mirip Dynamic Island. Fokus fork ini: memperbaiki bug versi 1.8 dan menambahkan fitur poni.
 
+**Performa:** Pemakaian RAM terukur **±515 MB** (Task Manager, Windows) saat aplikasi berjalan — di mesin yang sama, Google Chrome terukur ±1,3 GB dan WhatsApp ±815 MB.
+
+![Pemakaian RAM BitChord-Dynamic-Island di Task Manager](docs/screenshots/ram-task-manager.png)
+
 
 ## Mode Poni (Dynamic Island)
 
@@ -56,6 +60,10 @@ Lisensi GPL-3.0, sama seperti proyek asalnya: [kushagrasinghx/BitChord](https://
 
 BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on v1.8) featuring **Dynamic Island Mode ("Mode Poni")**: a floating lyric pill at the top-center of the screen. This fork focuses on fixing v1.8 bugs and adding the island.
 
+**Performance:** Measured RAM usage is **≈515 MB** (Windows Task Manager) while running — on the same machine, Google Chrome measured ≈1.3 GB and WhatsApp ≈815 MB.
+
+
+![BitChord-Dynamic-Island RAM usage in Task Manager](docs/screenshots/ram-task-manager.png)
 
 ### Dynamic Island Mode
 
