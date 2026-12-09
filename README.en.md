@@ -58,6 +58,8 @@ Since version 1.9.1, Dynamic Island Mode is **enabled by default** on fresh inst
 
 ### Changelog
 
+- **1.9.2** — Two-stage snapshot morph (the window photo shrinks in place, then flies to the island, and back); island volume and lyrics now run at the application level, lyrics now switch immediately with the track; wider island with a volume slider, audio output picker, lyrics toggle, and queue; monitor picker for the island in Settings.
+
 - **1.9.1** — Lyrics keep moving while the window is unfocused; island lyrics shown as 1–2 full lines; window material (Mica/Acrylic) and the appearance toggles work again; island hidden from Alt-Tab; island stays live while the main window is hidden; window-to-island morph animation; Dynamic Island Mode on by default.
 - **1.9.0** — First release: Dynamic Island Mode, the three bug fixes above, Windows-only repo.
 

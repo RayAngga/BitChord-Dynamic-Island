@@ -58,6 +58,8 @@ Sejak versi 1.9.1, Mode Poni **menyala secara bawaan** pada pemasangan baru. Mat
 
 ## Riwayat versi
 
+- **1.9.2** — Animasi morph snapshot dua tahap (foto jendela menyusut di tempat lalu terbang ke poni, dan sebaliknya); volume dan lirik poni kini berjalan dari level aplikasi, lirik langsung berganti mengikuti lagu; poni melebar baru dengan slider volume, pengalih output audio, saklar lirik, dan daftar putar; pemilih monitor untuk poni di Pengaturan.
+
 - **1.9.1** — Lirik tetap berjalan saat jendela tidak fokus; lirik poni tampil 1–2 baris utuh; material jendela (Mica/Acrylic) dan saklar tampilan berfungsi lagi; poni tidak muncul di Alt-Tab; poni tetap aktif saat jendela utama tersembunyi; animasi jendela menyusut ke poni dan melebar kembali; Mode Poni menyala secara bawaan.
 - **1.9.0** — Rilis pertama: Mode Poni, tiga perbaikan bug di atas, repo khusus Windows.
 
