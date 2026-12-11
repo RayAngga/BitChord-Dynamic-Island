@@ -59,7 +59,7 @@ Since version 1.9.1, Dynamic Island Mode is **enabled by default** on fresh inst
 
 ### Changelog
 
-- **1.9.3** — Island click area fixed: the island window is now only as big as the pill/card/dropdown, so clicks beside the standby pill pass through to the app behind it; the main-window open animation now uses the main-window snapshot taken when it was hidden — starting small at the island position at the top of the screen, then flying down to the centre while growing at the main window aspect ratio to full size; an island position guard keeps the pill inside the chosen monitor, plus a **Diagnostics** section in Settings (machine info + island log in %APPDATA%\BitChord\logs, copyable from inside the app) for the Windows 10 no-island report; and full automatic in-app updates — Download fetches setup.exe in the background with progress, verifies SHA-256/size, installs silently, and reopens the app as the new version (manual browser download remains as a fallback).
+- **1.9.3** — Island click area fixed: the island window is now only as big as the pill/card/dropdown, so clicks beside the standby pill pass through to the app behind it; the main-window open animation now uses the main-window snapshot taken when it was hidden — starting small at the island position at the top of the screen, then flying down to the centre while growing at the main window aspect ratio to full size; an island position guard keeps the pill inside the chosen monitor, plus a **Diagnostics** section in Settings (machine info + island log in %APPDATA%\BitChord\logs, copyable from inside the app) for the Windows 10 no-island report; and full automatic in-app updates — Download fetches setup.exe in the background with progress, verifies SHA-256/size, installs silently, and reopens the app as the new version (manual browser download remains as a fallback). A dedicated Windows 10 build (`*-windows10-x64-setup.exe`, software/CPU rendering) is now available - use it if the island does not appear on Windows 10.
 - **1.9.2** — Two-stage snapshot morph (the window photo shrinks in place, then flies to the island, and back); island volume and lyrics now run at the application level, lyrics now switch immediately with the track; wider island with a volume slider, audio output picker, lyrics toggle, and queue; monitor picker for the island in Settings.
 
 - **1.9.1** — Lyrics keep moving while the window is unfocused; island lyrics shown as 1–2 full lines; window material (Mica/Acrylic) and the appearance toggles work again; island hidden from Alt-Tab; island stays live while the main window is hidden; window-to-island morph animation; Dynamic Island Mode on by default.
@@ -72,6 +72,7 @@ Get the installer from this repo's **Releases** page (the `setup.exe` file).
 | File | Notes |
 |---|---|
 | `*-setup.exe` | Installer — **recommended**, just run it |
+| `*-windows10-x64-setup.exe` | Windows 10 installer (software/CPU rendering) - use this if the island does not appear on Windows 10 |
 | `*.msi` | MSI installer package |
 | `*-portable.zip` | Portable, extract and run, no install |
 

@@ -58,7 +58,7 @@ internal object DesktopUpdater {
         onState: (State) -> Unit,
     ) {
         val url = update.downloadUrl ?: error("no download url")
-        val name = update.assetName ?: "BitChord-windows-x64-setup.exe"
+        val name = update.assetName ?: if (System.getProperty("bitchord.build.variant") == "windows10") "BitChord-windows10-x64-setup.exe" else "BitChord-windows-x64-setup.exe"
         val target = File(updateDir(), name)
         try {
             withContext(Dispatchers.IO) {

@@ -59,7 +59,7 @@ Sejak versi 1.9.1, Mode Poni **menyala secara bawaan** pada pemasangan baru. Mat
 
 ## Riwayat versi
 
-- **1.9.3** — Area klik poni diperbaiki: jendela poni kini sebesar pil/kartu/dropdown saja, jadi klik di samping pil standby tembus ke aplikasi di belakangnya; animasi buka jendela utama kini memakai snapshot jendela utama dari saat ditutup — mulai kecil di posisi poni di atas layar lalu terbang turun ke tengah sambil membesar dengan rasio aspek jendela utama sampai ukuran penuh; pengaman posisi poni agar selalu di dalam layar monitor terpilih, plus halaman **Diagnostik** di Pengaturan (info mesin + log poni di %APPDATA%\BitChord\logs yang bisa disalin dari dalam aplikasi) untuk laporan poni tidak muncul di Windows 10; dan update full otomatis di dalam aplikasi — klik Unduh mengunduh setup.exe di latar belakang dengan progress, verifikasi SHA-256/ukuran, install senyap, lalu aplikasi dibuka lagi sebagai versi baru (unduh manual via browser tetap ada sebagai fallback).
+- **1.9.3** — Area klik poni diperbaiki: jendela poni kini sebesar pil/kartu/dropdown saja, jadi klik di samping pil standby tembus ke aplikasi di belakangnya; animasi buka jendela utama kini memakai snapshot jendela utama dari saat ditutup — mulai kecil di posisi poni di atas layar lalu terbang turun ke tengah sambil membesar dengan rasio aspek jendela utama sampai ukuran penuh; pengaman posisi poni agar selalu di dalam layar monitor terpilih, plus halaman **Diagnostik** di Pengaturan (info mesin + log poni di %APPDATA%\BitChord\logs yang bisa disalin dari dalam aplikasi) untuk laporan poni tidak muncul di Windows 10; dan update full otomatis di dalam aplikasi — klik Unduh mengunduh setup.exe di latar belakang dengan progress, verifikasi SHA-256/ukuran, install senyap, lalu aplikasi dibuka lagi sebagai versi baru (unduh manual via browser tetap ada sebagai fallback). Build khusus Windows 10 (`*-windows10-x64-setup.exe`, render perangkat lunak/CPU) kini tersedia - pakai itu kalau poni tidak muncul di Windows 10.
 - **1.9.2** — Animasi morph snapshot dua tahap (foto jendela menyusut di tempat lalu terbang ke poni, dan sebaliknya); volume dan lirik poni kini berjalan dari level aplikasi, lirik langsung berganti mengikuti lagu; poni melebar baru dengan slider volume, pengalih output audio, saklar lirik, dan daftar putar; pemilih monitor untuk poni di Pengaturan.
 
 - **1.9.1** — Lirik tetap berjalan saat jendela tidak fokus; lirik poni tampil 1–2 baris utuh; material jendela (Mica/Acrylic) dan saklar tampilan berfungsi lagi; poni tidak muncul di Alt-Tab; poni tetap aktif saat jendela utama tersembunyi; animasi jendela menyusut ke poni dan melebar kembali; Mode Poni menyala secara bawaan.
@@ -72,6 +72,7 @@ Ambil installer dari halaman **Releases** repo ini (file `setup.exe`).
 | File | Keterangan |
 |---|---|
 | `*-setup.exe` | Installer — **disarankan**, tinggal jalankan |
+| `*-windows10-x64-setup.exe` | Installer Windows 10 (render perangkat lunak/CPU) - pakai ini kalau poni tidak muncul di Windows 10 |
 | `*.msi` | Paket installer MSI |
 | `*-portable.zip` | Portabel, ekstrak lalu jalankan tanpa install |
 

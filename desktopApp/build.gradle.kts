@@ -470,12 +470,29 @@ val windowsPortable by tasks.registering(Zip::class) {
 
 val composeMainClass = "com.music.bitchord.desktop.MainKt"
 
+// Windows 10 variant (-Pbitchord.windows10=true, set only by the release
+// workflow for the windows10 setup asset): force Skiko software rendering.
+// On old Windows 10 GPU/drivers the default Direct3D path can fail to draw
+// the transparent island window even though the window exists and is
+// visible. skiko.renderApi is a process-wide property and Compose Desktop
+// has no per-Window render API, so this variant renders the WHOLE app on
+// CPU; the normal build is untouched and keeps the GPU default. The
+// bitchord.build.variant marker lets the updater pick the windows10 asset.
+val windows10Build =
+    providers.gradleProperty("bitchord.windows10").orNull?.toBooleanStrictOrNull() ?: false
+require(!windows10Build || targetOs == "windows") {
+    "bitchord.windows10=true is only valid for a Windows build (targetOs=$targetOs)"
+}
+
 compose.desktop {
     application {
         mainClass = composeMainClass
         jvmArgs("-Xmx512m")
         jvmArgs("-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=20000", "-XX:G1PeriodicGCSystemLoadThreshold=0")
         jvmArgs("-Dbitchord.version=$appVersion")
+        if (windows10Build) {
+            jvmArgs("-Dskiko.renderApi=SOFTWARE", "-Dbitchord.build.variant=windows10")
+        }
         if (desktopModuleIndexUrl.isNotBlank()) {
             jvmArgs("-Dbitchord.module.index=$desktopModuleIndexUrl")
         }

@@ -7,6 +7,10 @@ on:
       version:
         description: "Version to stamp into the packages, without the leading v"
         required: true
+      upload_windows10_to_existing_release:
+        description: "Existing published release tag (e.g. v1.9.3) to upload ONLY the Windows 10 setup to; leave empty for a normal build"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -17,7 +21,7 @@ concurrency:
 
 jobs:
   windows:
-    name: Windows · installer, msi, portable
+    name: Windows installer, msi, portable, windows10 setup
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,10 +64,12 @@ jobs:
         run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Pbitchord.version=${{ steps.version.outputs.value }}"
 
       - name: Build msi, exe and the app image
+        if: github.event_name != 'workflow_dispatch' || inputs.upload_windows10_to_existing_release == ''
         run: |
           .\gradlew.bat :desktopApp:packageMsi :desktopApp:packageExe :desktopApp:createDistributable "-Pbitchord.version=${{ steps.version.outputs.value }}"
 
       - name: The analyser and models are in the jar
+        if: github.event_name != 'workflow_dispatch' || inputs.upload_windows10_to_existing_release == ''
         shell: bash
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/*/app/desktopApp*.jar)
@@ -73,6 +79,7 @@ jobs:
           jar tf "$jar" | grep -q 'native/bitchord_smtc.dll'
 
       - name: Collect
+        if: github.event_name != 'workflow_dispatch' || inputs.upload_windows10_to_existing_release == ''
         shell: pwsh
         run: |
           $v = "${{ steps.version.outputs.value }}"
@@ -83,6 +90,29 @@ jobs:
             "desktopApp/build/compose/binaries/main/app/BitChord-Dynamic-Island/*" | Out-Null
           Get-ChildItem dist | Format-Table Name, Length
 
+      - name: Build Windows 10 setup (software rendering)
+        shell: pwsh
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          # Delete previous packaging output so Gradle/jpackage cannot reuse
+          # the normal (GPU) app image for this variant.
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue desktopApp/build/compose/binaries
+          .\gradlew.bat :desktopApp:packageExe "-Pbitchord.version=$v" "-Pbitchord.windows10=true" --stacktrace
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect Windows 10 setup
+        shell: pwsh
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $cfg = Get-ChildItem -Recurse desktopApp/build/compose/binaries -Filter *.cfg | Select-Object -First 1
+          if (-not $cfg) { throw "No .cfg found in Windows 10 app image" }
+          $cfgText = Get-Content $cfg.FullName -Raw
+          if ($cfgText -notmatch "skiko.renderApi=SOFTWARE") { throw "Windows 10 app image is missing -Dskiko.renderApi=SOFTWARE" }
+          if ($cfgText -notmatch "bitchord.build.variant=windows10") { throw "Windows 10 app image is missing the variant marker" }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item desktopApp/build/compose/binaries/main/exe/*.exe "dist/BitChord-$v-windows10-x64-setup.exe"
+          Get-ChildItem dist | Format-Table Name, Length
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows-artifacts
@@ -90,6 +120,7 @@ jobs:
 
   release:
     name: Publish
+    if: github.ref_type == 'tag'
     needs: [windows]
     runs-on: ubuntu-latest
     steps:
@@ -113,3 +144,30 @@ jobs:
           files: dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  upload-windows10:
+    name: Upload Windows 10 setup to existing release
+    if: github.event_name == 'workflow_dispatch' && inputs.upload_windows10_to_existing_release != ''
+    needs: [windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-artifacts
+          path: dist
+
+      - name: Upload to existing published release (no overwrite)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.upload_windows10_to_existing_release }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          ls -lh dist
+          if [ "$TAG" != "v$VERSION" ]; then echo "Tag $TAG does not match version $VERSION"; exit 1; fi
+          asset="dist/BitChord-$VERSION-windows10-x64-setup.exe"
+          test -f "$asset"
+          draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
+          if [ "$draft" != "false" ]; then echo "Release $TAG is not published"; exit 1; fi
+          # No --clobber: this fails rather than overwriting an existing asset.
+          gh release upload "$TAG" "$asset" --repo "$GITHUB_REPOSITORY"

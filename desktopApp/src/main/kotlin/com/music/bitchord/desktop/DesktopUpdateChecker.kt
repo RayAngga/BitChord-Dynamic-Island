@@ -8,6 +8,7 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -73,26 +74,52 @@ internal object DesktopUpdateChecker {
         )
     }.getOrNull()
 
-    /**
-     * The release names its files `BitChord-<version>-windows-x64-setup.exe` and
-     * `BitChord-<version>-linux-x86_64.AppImage` (see .github/workflows/release.yml); match on the
-     * platform part so a version change does not matter.
-     */
+        /**
+         * Installer asset candidate(s) for [version] on this platform.
+         *
+         * Windows candidates are exact asset names, never suffixes: the normal
+         * build must never select the windows10 (software-rendering) asset, and
+         * a windows10 build (marked -Dbitchord.build.variant=windows10 by the
+         * packager) must keep updating to the windows10 asset instead of
+         * silently switching back to the GPU build. If the exact asset is
+         * absent there is no direct download and the UI opens the release page.
+         */
+        fun installerAssetCandidates(
+            version: String,
+            isWindows: Boolean,
+            isLinux: Boolean,
+            windows10Build: Boolean,
+        ): List<String> = when {
+            isWindows -> listOf(
+                "BitChord-$version-${if (windows10Build) "windows10" else "windows"}-x64-setup.exe",
+            )
+            isLinux -> listOf("-linux-x86_64.AppImage", "-linux-amd64.deb")
+            else -> emptyList()
+        }
+
     private fun installerAsset(release: JsonObject): JsonObject? {
-        val suffixes = when {
-            DesktopPlatform.isWindows -> listOf("-windows-x64-setup.exe")
-            DesktopPlatform.isLinux -> listOf(".AppImage", "-linux-amd64.deb")
-            else -> return null
+        val assets = release["assets"] as? JsonArray ?: return null
+        val version = release["tag_name"]?.jsonPrimitive?.contentOrNull
+            ?.removePrefix("v")?.trim().orEmpty()
+        val candidates = installerAssetCandidates(
+            version = version,
+            isWindows = DesktopPlatform.isWindows,
+            isLinux = DesktopPlatform.isLinux,
+            windows10Build = System.getProperty("bitchord.build.variant") == "windows10",
+        )
+        // A leading BitChord- marks an exact-name (Windows) candidate;
+        // Linux candidates remain suffixes as before.
+        return candidates.firstNotNullOfOrNull { candidate ->
+            assets.firstOrNull { element ->
+                val name = (element as? JsonObject)?.get("name")
+                    ?.jsonPrimitive?.contentOrNull ?: return@firstOrNull false
+                if (candidate.startsWith("BitChord-")) {
+                    name.equals(candidate, ignoreCase = true)
+                } else {
+                    name.endsWith(candidate, ignoreCase = true)
+                }
+            } as? JsonObject
         }
-        val assets = release["assets"]?.jsonArray?.mapNotNull { it as? JsonObject }.orEmpty()
-        for (suffix in suffixes) {
-            val hit = assets.firstOrNull { asset ->
-                asset["name"]?.jsonPrimitive?.contentOrNull?.endsWith(suffix, ignoreCase = true) == true &&
-                    asset["state"]?.jsonPrimitive?.contentOrNull == "uploaded"
-            }
-            if (hit != null) return hit
-        }
-        return null
     }
 
     private class Parsed(val parts: List<Int>, val preRelease: Boolean)
