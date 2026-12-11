@@ -96,4 +96,13 @@
     <string name="d_copy_log">Salin log</string>
     <string name="d_log_copied">Log tersalin.</string>
     <string name="d_diagnostics_empty">Belum ada log poni.</string>
+    <string name="d_update_available">Pembaruan tersedia</string>
+    <string name="d_update_body">BitChord %1$s sudah tersedia — kamu memakai %2$s.</string>
+    <string name="d_download">Unduh</string>
+    <string name="d_later">Nanti</string>
+    <string name="d_downloading_update">Mengunduh pembaruan</string>
+    <string name="d_verifying_update">Memverifikasi unduhan…</string>
+    <string name="d_installing_update">Memasang pembaruan, aplikasi akan dibuka lagi…</string>
+    <string name="d_update_failed">Pembaruan gagal:</string>
+    <string name="d_download_manual">Unduh manual</string>
 </resources>

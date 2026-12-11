@@ -13,6 +13,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 /**
  * Looks at the repo's "latest release" on GitHub once per launch and says whether it is newer
@@ -30,6 +31,9 @@ internal object DesktopUpdateChecker {
         /** The installer for this platform, or null when the release has none. */
         val downloadUrl: String?,
         val notes: String?,
+        val assetName: String? = null,
+        val assetSize: Long = 0L,
+        val assetDigest: String? = null,
     )
 
     private const val LATEST_RELEASE_URL =
@@ -60,7 +64,11 @@ internal object DesktopUpdateChecker {
         UpdateInfo(
             version = latest,
             releaseUrl = url,
-            downloadUrl = installerUrl(release),
+            downloadUrl = installerAsset(release)?.get("browser_download_url")
+                    ?.jsonPrimitive?.contentOrNull,
+                assetName = installerAsset(release)?.get("name")?.jsonPrimitive?.contentOrNull,
+                assetSize = installerAsset(release)?.get("size")?.jsonPrimitive?.longOrNull ?: 0L,
+                assetDigest = installerAsset(release)?.get("digest")?.jsonPrimitive?.contentOrNull,
             notes = release["body"]?.jsonPrimitive?.contentOrNull,
         )
     }.getOrNull()
@@ -70,7 +78,7 @@ internal object DesktopUpdateChecker {
      * `BitChord-<version>-linux-x86_64.AppImage` (see .github/workflows/release.yml); match on the
      * platform part so a version change does not matter.
      */
-    private fun installerUrl(release: JsonObject): String? {
+    private fun installerAsset(release: JsonObject): JsonObject? {
         val suffixes = when {
             DesktopPlatform.isWindows -> listOf("-windows-x64-setup.exe")
             DesktopPlatform.isLinux -> listOf(".AppImage", "-linux-amd64.deb")
@@ -82,7 +90,7 @@ internal object DesktopUpdateChecker {
                 asset["name"]?.jsonPrimitive?.contentOrNull?.endsWith(suffix, ignoreCase = true) == true &&
                     asset["state"]?.jsonPrimitive?.contentOrNull == "uploaded"
             }
-            hit?.get("browser_download_url")?.jsonPrimitive?.contentOrNull?.let { return it }
+            if (hit != null) return hit
         }
         return null
     }

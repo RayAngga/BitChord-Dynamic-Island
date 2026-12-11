@@ -98,4 +98,13 @@
     <string name="d_copy_log">Copy log</string>
     <string name="d_log_copied">Log copied.</string>
     <string name="d_diagnostics_empty">No island log yet.</string>
+    <string name="d_update_available">Update available</string>
+    <string name="d_update_body">BitChord %1$s is out — you have %2$s.</string>
+    <string name="d_download">Download</string>
+    <string name="d_later">Later</string>
+    <string name="d_downloading_update">Downloading update</string>
+    <string name="d_verifying_update">Verifying download…</string>
+    <string name="d_installing_update">Installing update, the app will reopen…</string>
+    <string name="d_update_failed">Update failed:</string>
+    <string name="d_download_manual">Download manually</string>
 </resources>
