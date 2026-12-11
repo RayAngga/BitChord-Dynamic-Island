@@ -72,8 +72,9 @@ internal data class MorphOverlay(val image: ImageBitmap, val rect: MorphRect, va
  * once, and flies the photograph instead: stage one shrinks the photograph in place at
  * the centre of the screen, stage two flies it from the centre to the island anchor on
  * the selected monitor, and a crossfade hands over to the real island. Clicking the
- * island runs the flight backwards: the pill photograph drops to the centre of the
- * screen, grows back to the saved window bounds, and crossfades to the real window.
+ * island runs the flight backwards: the photograph starts small at the island
+ * anchor at the top of the selected monitor, flies down to the saved window
+ * bounds while growing, and crossfades to the real window.
  */
 internal object DesktopWindowMorph {
     private const val SNAPSHOT_TITLE = "BitChord - Morph"
@@ -92,7 +93,8 @@ internal object DesktopWindowMorph {
     // The main window photograph taken by hide(), kept for the flight
     // back. Showing used to photograph the pill instead and stretch
     // that flat strip over the whole screen; the snapshot is the
-    // object that actually grows back into the window.
+    // object that flies down from the island and grows back into
+    // the window.
     private var lastMainSnapshot: ImageBitmap? = null
     private var lastMainSnapshotSize: DpSize? = null
     private var lastMainSnapshotScreen: String? = null
@@ -225,26 +227,26 @@ internal object DesktopWindowMorph {
     }
 
     private suspend fun runShowFlight(image: ImageBitmap, targetPosition: WindowPosition, targetSize: DpSize): MorphRect {
-        val screen = DesktopIslandMonitor.selectedScreen()
-        val centre = DpOffset(screen.left + screen.width / 2f, screen.top + screen.height / 2f)
-        // Small in the centre, at the main window aspect (not the
-        // flat pill aspect): where hide() shrank the window to.
-        val shrunkSize = DpSize(
-            (targetSize.width * SHRUNK_FRACTION).coerceAtLeast(120.dp),
-            (targetSize.height * SHRUNK_FRACTION).coerceAtLeast(80.dp),
+        // Exact reverse of hide(): start small at the island anchor
+        // at the top of the selected monitor (the pill position
+        // hide() flew to), then fly down to the saved window bounds
+        // while growing. The starting width is the pill width; the
+        // starting height keeps the main window aspect (not the flat
+        // pill aspect), so the aspect stays correct for the whole
+        // flight as both dimensions interpolate to the target.
+        val island = DesktopIslandMonitor.islandTopCenter(islandStandbyWindowSize(twoLines = false))
+        val startWidth = minOf(STANDBY_PILL_WIDTH, targetSize.width)
+        val start = MorphRect(
+            x = island.x + (STANDBY_PILL_WIDTH - startWidth) / 2f,
+            y = island.y + PILL_TOP_OFFSET,
+            width = startWidth,
+            height = startWidth * (targetSize.height / targetSize.width),
         )
-        val centred = MorphRect(
-            x = centre.x - shrunkSize.width / 2f,
-            y = centre.y - shrunkSize.height / 2f,
-            width = shrunkSize.width,
-            height = shrunkSize.height,
-        )
-        _overlay.value = MorphOverlay(image, centred, 1f)
+        _overlay.value = MorphOverlay(image, start, 1f)
         delay(16)
-        // Stage 2: it grows in place at the centre to the saved window bounds.
         val target = resolve(targetPosition, targetSize)
         val targetRect = MorphRect(target.x, target.y, targetSize.width, targetSize.height)
-        animateRect(image, centred, targetRect, STAGE_TWO_MILLIS)
+        animateRect(image, start, targetRect, STAGE_ONE_MILLIS + STAGE_TWO_MILLIS)
         return targetRect
     }
 
