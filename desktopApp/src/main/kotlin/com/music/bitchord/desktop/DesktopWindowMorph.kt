@@ -78,6 +78,7 @@ internal data class MorphOverlay(val image: ImageBitmap, val rect: MorphRect, va
 internal object DesktopWindowMorph {
     private const val SNAPSHOT_TITLE = "BitChord - Morph"
     private const val STAGE_ONE_MILLIS = 400L
+    private const val SHRUNK_FRACTION = 0.38f
     private const val STAGE_TWO_MILLIS = 400L
     private const val CROSSFADE_MILLIS = 150L
     private const val FRAME_MILLIS = 16L
@@ -87,6 +88,23 @@ internal object DesktopWindowMorph {
     private var job: Job? = null
     private var savedSize: DpSize? = null
     private var savedPosition: WindowPosition? = null
+
+    // The main window photograph taken by hide(), kept for the flight
+    // back. Showing used to photograph the pill instead and stretch
+    // that flat strip over the whole screen; the snapshot is the
+    // object that actually grows back into the window.
+    private var lastMainSnapshot: ImageBitmap? = null
+    private var lastMainSnapshotSize: DpSize? = null
+    private var lastMainSnapshotScreen: String? = null
+
+    private fun screenSignature(): String =
+        DesktopIslandMonitor.selectedScreen().toString()
+
+    private fun clearSnapshot() {
+        lastMainSnapshot = null
+        lastMainSnapshotSize = null
+        lastMainSnapshotScreen = null
+    }
 
     private val _overlay = MutableStateFlow<MorphOverlay?>(null)
     val overlay: StateFlow<MorphOverlay?> = _overlay.asStateFlow()
@@ -110,10 +128,10 @@ internal object DesktopWindowMorph {
      * caller should hide at once. A flight that is already running is left to finish.
      */
     fun hide(onHidden: () -> Unit): Boolean {
-        val state = windowState ?: return false
-        val coroutineScope = scope ?: return false
-        if (!DesktopIslandFeed.enabled.value) return false
-        if (state.placement != WindowPlacement.Floating) return false
+        val state = windowState ?: run { clearSnapshot(); return false }
+        val coroutineScope = scope ?: run { clearSnapshot(); return false }
+        if (!DesktopIslandFeed.enabled.value) { clearSnapshot(); return false }
+        if (state.placement != WindowPlacement.Floating) { clearSnapshot(); return false }
         if (job?.isActive == true) return true
         val keepSize = savedSize ?: state.size
         val keepPosition = savedPosition ?: state.position
@@ -125,8 +143,11 @@ internal object DesktopWindowMorph {
         // Photograph the window before it goes away: the flight that follows shows the
         // photograph, never the live window, so nothing reflows and the AWT minimum
         // size never gets in the way.
-        val bitmap = captureRect(fromPosition, fromSize) ?: return false
+        val bitmap = captureRect(fromPosition, fromSize) ?: run { clearSnapshot(); return false }
         val image = bitmap.toComposeImageBitmap()
+        lastMainSnapshot = image
+        lastMainSnapshotSize = savedSize
+        lastMainSnapshotScreen = screenSignature()
         job = coroutineScope.launch {
             try {
                 _suppressIsland.value = true
@@ -146,8 +167,8 @@ internal object DesktopWindowMorph {
         val centre = DpOffset(screen.left + screen.width / 2f, screen.top + screen.height / 2f)
         // Stage 1: the photograph shrinks in place at the centre of the screen.
         val shrunkSize = DpSize(
-            (fromSize.width * 0.38f).coerceAtLeast(120.dp),
-            (fromSize.height * 0.38f).coerceAtLeast(80.dp),
+            (fromSize.width * SHRUNK_FRACTION).coerceAtLeast(120.dp),
+            (fromSize.height * SHRUNK_FRACTION).coerceAtLeast(80.dp),
         )
         val shrunk = MorphRect(
             x = centre.x - shrunkSize.width / 2f,
@@ -182,25 +203,17 @@ internal object DesktopWindowMorph {
         val targetSize = savedSize ?: return false
         val targetPosition = savedPosition ?: return false
         if (job?.isActive == true) return true
-        // Photograph the expanded pill before it goes away.
-        val island = DesktopIslandMonitor.islandTopCenter(islandStandbyWindowSize(twoLines = false))
-        val expandedHeight = if (DesktopIslandFeed.lyricsVisible.value) {
-            EXPANDED_PILL_HEIGHT
-        } else {
-            EXPANDED_PILL_HEIGHT_NO_LYRICS
-        }
-        val pill = MorphRect(
-            x = island.x + (STANDBY_PILL_WIDTH - EXPANDED_PILL_WIDTH) / 2f,
-            y = island.y + PILL_TOP_OFFSET,
-            width = EXPANDED_PILL_WIDTH,
-            height = expandedHeight,
-        )
-        val bitmap = captureRect(DpOffset(pill.x, pill.y), DpSize(pill.width, pill.height), PILL_CORNER_RADIUS) ?: return false
-        val image = bitmap.toComposeImageBitmap()
+        // No snapshot (started in the tray, hidden without a morph,
+        // or the window/monitor changed since): return false so the
+        // caller shows the window plainly, with no flight.
+        val image = lastMainSnapshot?.takeIf {
+            lastMainSnapshotSize == targetSize &&
+                lastMainSnapshotScreen == screenSignature()
+        } ?: run { clearSnapshot(); return false }
         job = coroutineScope.launch {
             try {
                 _suppressIsland.value = true
-                val target = runShowFlight(image, pill, targetPosition, targetSize)
+                val target = runShowFlight(image, targetPosition, targetSize)
                 onShown()
                 animateAlpha(image, target, CROSSFADE_MILLIS)
             } finally {
@@ -211,17 +224,23 @@ internal object DesktopWindowMorph {
         return true
     }
 
-    private suspend fun runShowFlight(image: ImageBitmap, pill: MorphRect, targetPosition: WindowPosition, targetSize: DpSize): MorphRect {
+    private suspend fun runShowFlight(image: ImageBitmap, targetPosition: WindowPosition, targetSize: DpSize): MorphRect {
         val screen = DesktopIslandMonitor.selectedScreen()
         val centre = DpOffset(screen.left + screen.width / 2f, screen.top + screen.height / 2f)
-        // Stage 1: the photograph drops from the island to the centre of the screen.
-        val centred = MorphRect(
-            x = centre.x - pill.width / 2f,
-            y = centre.y - pill.height / 2f,
-            width = pill.width,
-            height = pill.height,
+        // Small in the centre, at the main window aspect (not the
+        // flat pill aspect): where hide() shrank the window to.
+        val shrunkSize = DpSize(
+            (targetSize.width * SHRUNK_FRACTION).coerceAtLeast(120.dp),
+            (targetSize.height * SHRUNK_FRACTION).coerceAtLeast(80.dp),
         )
-        animateRect(image, pill, centred, STAGE_ONE_MILLIS)
+        val centred = MorphRect(
+            x = centre.x - shrunkSize.width / 2f,
+            y = centre.y - shrunkSize.height / 2f,
+            width = shrunkSize.width,
+            height = shrunkSize.height,
+        )
+        _overlay.value = MorphOverlay(image, centred, 1f)
+        delay(16)
         // Stage 2: it grows in place at the centre to the saved window bounds.
         val target = resolve(targetPosition, targetSize)
         val targetRect = MorphRect(target.x, target.y, targetSize.width, targetSize.height)
