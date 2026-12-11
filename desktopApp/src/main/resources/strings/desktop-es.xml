@@ -91,4 +91,18 @@
     <string name="d_translation_unavailable">Traducción no disponible</string>
     <string name="d_what_the_translate_button_translates_into">A qué idioma traduce el botón de traducir de la letra</string>
     <string name="d_off">Desactivado</string>
+    <string name="d_diagnostics">Diagnóstico</string>
+    <string name="d_diagnostics_desc">Información del equipo y registro de la isla para informes</string>
+    <string name="d_copy_log">Copiar registro</string>
+    <string name="d_log_copied">Registro copiado.</string>
+    <string name="d_diagnostics_empty">Aún no hay registro de la isla.</string>
+    <string name="d_update_available">Actualización disponible</string>
+    <string name="d_update_body">BitChord %1$s ya está — tienes %2$s.</string>
+    <string name="d_later">Más tarde</string>
+    <string name="d_downloading_update">Descargando actualización</string>
+    <string name="d_verifying_update">Verificando descarga…</string>
+    <string name="d_installing_update">Instalando actualización, la app se reabrirá…</string>
+    <string name="d_update_failed">La actualización falló:</string>
+    <string name="d_download_manual">Descargar manualmente</string>
+    <string name="d_download">Descargar</string>
 </resources>

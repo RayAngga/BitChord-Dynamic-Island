@@ -91,4 +91,18 @@
     <string name="d_translation_unavailable">无法翻译</string>
     <string name="d_what_the_translate_button_translates_into">歌词翻译按钮翻译成的语言</string>
     <string name="d_off">关闭</string>
+    <string name="d_diagnostics">诊断</string>
+    <string name="d_diagnostics_desc">用于问题报告的机器信息和灵动岛日志</string>
+    <string name="d_copy_log">复制日志</string>
+    <string name="d_log_copied">日志已复制。</string>
+    <string name="d_diagnostics_empty">尚无灵动岛日志。</string>
+    <string name="d_update_available">有可用更新</string>
+    <string name="d_update_body">BitChord %1$s 已发布 — 你的是 %2$s。</string>
+    <string name="d_later">稍后</string>
+    <string name="d_downloading_update">正在下载更新</string>
+    <string name="d_verifying_update">正在验证下载…</string>
+    <string name="d_installing_update">正在安装更新，应用将重新打开…</string>
+    <string name="d_update_failed">更新失败:</string>
+    <string name="d_download_manual">手动下载</string>
+    <string name="d_download">下载</string>
 </resources>

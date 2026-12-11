@@ -91,4 +91,18 @@
     <string name="d_translation_unavailable">翻訳を利用できません</string>
     <string name="d_what_the_translate_button_translates_into">歌詞の翻訳ボタンが翻訳する言語</string>
     <string name="d_off">オフ</string>
+    <string name="d_diagnostics">診断</string>
+    <string name="d_diagnostics_desc">問題報告用のマシン情報とアイランドログ</string>
+    <string name="d_copy_log">ログをコピー</string>
+    <string name="d_log_copied">ログをコピーしました。</string>
+    <string name="d_diagnostics_empty">アイランドログはまだありません。</string>
+    <string name="d_update_available">アップデートがあります</string>
+    <string name="d_update_body">BitChord %1$s が出ました — 現在は %2$s です。</string>
+    <string name="d_later">後で</string>
+    <string name="d_downloading_update">アップデートをダウンロード中</string>
+    <string name="d_verifying_update">ダウンロードを検証中…</string>
+    <string name="d_installing_update">アップデートをインストール中、アプリが再起動します…</string>
+    <string name="d_update_failed">アップデートに失敗しました:</string>
+    <string name="d_download_manual">手動でダウンロード</string>
+    <string name="d_download">ダウンロード</string>
 </resources>

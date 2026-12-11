@@ -91,4 +91,18 @@
     <string name="d_translation_unavailable">Çeviri kullanılamıyor</string>
     <string name="d_what_the_translate_button_translates_into">Şarkı sözlerindeki çevir düğmesinin çevirdiği dil</string>
     <string name="d_off">Kapalı</string>
+    <string name="d_diagnostics">Tanılama</string>
+    <string name="d_diagnostics_desc">Sorun raporları için makine bilgisi ve ada günlüğü</string>
+    <string name="d_copy_log">Günlüğü kopyala</string>
+    <string name="d_log_copied">Günlük kopyalandı.</string>
+    <string name="d_diagnostics_empty">Henüz ada günlüğü yok.</string>
+    <string name="d_update_available">Güncelleme var</string>
+    <string name="d_update_body">BitChord %1$s çıktı — sende %2$s var.</string>
+    <string name="d_later">Sonra</string>
+    <string name="d_downloading_update">Güncelleme indiriliyor</string>
+    <string name="d_verifying_update">İndirme doğrulanıyor…</string>
+    <string name="d_installing_update">Güncelleme kuruluyor, uygulama yeniden açılacak…</string>
+    <string name="d_update_failed">Güncelleme başarısız:</string>
+    <string name="d_download_manual">Elle indir</string>
+    <string name="d_download">İndir</string>
 </resources>

@@ -91,4 +91,18 @@
     <string name="d_translation_unavailable">התרגום אינו זמין</string>
     <string name="d_what_the_translate_button_translates_into">לאיזו שפה כפתור התרגום מתרגם את המילים</string>
     <string name="d_off">כבוי</string>
+    <string name="d_diagnostics">אבחון</string>
+    <string name="d_diagnostics_desc">מידע על המחשב ויומן האי לדיווחי בעיות</string>
+    <string name="d_copy_log">העתק יומן</string>
+    <string name="d_log_copied">היומן הועתק.</string>
+    <string name="d_diagnostics_empty">אין עדיין יומן אי.</string>
+    <string name="d_update_available">עדכון זמין</string>
+    <string name="d_update_body">BitChord %1$s יצא — יש לך %2$s.</string>
+    <string name="d_later">מאוחר יותר</string>
+    <string name="d_downloading_update">מוריד עדכון</string>
+    <string name="d_verifying_update">מאמת הורדה…</string>
+    <string name="d_installing_update">מתקין עדכון, האפליקציה תיפתח מחדש…</string>
+    <string name="d_update_failed">העדכון נכשל:</string>
+    <string name="d_download_manual">הורדה ידנית</string>
+    <string name="d_download">הורדה</string>
 </resources>

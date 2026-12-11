@@ -91,4 +91,18 @@
     <string name="d_translation_unavailable">Traduzione non disponibile</string>
     <string name="d_what_the_translate_button_translates_into">In quale lingua traduce il pulsante Traduci del testo</string>
     <string name="d_off">Disattivato</string>
+    <string name="d_diagnostics">Diagnostica</string>
+    <string name="d_diagnostics_desc">Info macchina e registro isola per le segnalazioni</string>
+    <string name="d_copy_log">Copia registro</string>
+    <string name="d_log_copied">Registro copiato.</string>
+    <string name="d_diagnostics_empty">Nessun registro isola ancora.</string>
+    <string name="d_update_available">Aggiornamento disponibile</string>
+    <string name="d_update_body">BitChord %1$s è uscito — hai %2$s.</string>
+    <string name="d_later">Più tardi</string>
+    <string name="d_downloading_update">Download aggiornamento</string>
+    <string name="d_verifying_update">Verifica download…</string>
+    <string name="d_installing_update">Installazione aggiornamento, l’app si riaprirà…</string>
+    <string name="d_update_failed">Aggiornamento non riuscito:</string>
+    <string name="d_download_manual">Scarica manualmente</string>
+    <string name="d_download">Scarica</string>
 </resources>
