@@ -5843,6 +5843,13 @@ private fun DesktopSettingsScreen(
                     onDynamicIslandChange,
                 )
                     IslandMonitorRow()
+                if (settingsRowVisible(
+                        DesktopStrings["d_diagnostics", "Diagnostik"],
+                        DesktopStrings["d_diagnostics_desc", "Info mesin dan log poni"],
+                    )
+                ) {
+                    DiagnosticsSettingsRow()
+                }
                 if (trayIconEnabled) {
                         SettingsToggle(
                             DesktopStrings["d_keep_playing_when_closed", "Keep playing when closed"],

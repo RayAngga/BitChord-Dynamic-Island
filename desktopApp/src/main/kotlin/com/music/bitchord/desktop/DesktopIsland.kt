@@ -179,7 +179,8 @@ internal fun DesktopIsland(
         alwaysOnTop = true,
     ) {
         // Hidden from Alt-Tab: it is a pill, not a window.
-        LaunchedEffect(Unit) { DesktopWindowsFrame.setToolWindow(ISLAND_WINDOW_TITLE) }
+        LaunchedEffect(Unit) { val toolWindow = DesktopWindowsFrame.setToolWindow(ISLAND_WINDOW_TITLE)
+            DesktopDiagnostics.logIslandWindow(toolWindow, visible = true) }
         // Room for the dropdown panel below the pill while one is open.
         // Resize the window to the target size of the current state only --
         // never per animation frame; the pill animates inside the window.

@@ -127,9 +127,14 @@ internal object DesktopIslandMonitor {
     /** Top-centre of the selected monitor for a window of [size]. */
     fun islandTopCenter(size: DpSize): DpOffset {
         val screen = selectedScreen()
+        // Clamp inside the chosen monitor: a stale monitor index or
+        // a scale change must never park the pill off-screen (one of
+        // the suspects in the Windows 10 no-island report).
+        val maxX = (screen.left + screen.width - size.width).coerceAtLeast(screen.left)
+        val maxY = (screen.top + screen.height - size.height).coerceAtLeast(screen.top)
         return DpOffset(
-            x = screen.left + (screen.width - size.width) / 2f,
-            y = screen.top,
+            x = (screen.left + (screen.width - size.width) / 2f).coerceIn(screen.left, maxX),
+            y = screen.top.coerceIn(screen.top, maxY),
         )
     }
 
