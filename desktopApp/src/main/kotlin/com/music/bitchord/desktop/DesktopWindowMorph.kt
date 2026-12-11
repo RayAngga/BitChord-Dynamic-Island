@@ -157,9 +157,9 @@ internal object DesktopWindowMorph {
         )
         animateRect(image, MorphRect(fromPosition.x, fromPosition.y, fromSize.width, fromSize.height), shrunk, STAGE_ONE_MILLIS)
         // Stage 2: the photograph flies from the centre to the island anchor.
-        val island = DesktopIslandMonitor.islandTopCenter(ISLAND_WINDOW_SIZE)
+        val island = DesktopIslandMonitor.islandTopCenter(islandStandbyWindowSize(twoLines = false))
         val pill = MorphRect(
-            x = island.x + (ISLAND_WINDOW_SIZE.width - STANDBY_PILL_WIDTH) / 2f,
+            x = island.x + (STANDBY_PILL_WIDTH - STANDBY_PILL_WIDTH) / 2f,
             y = island.y + PILL_TOP_OFFSET,
             width = STANDBY_PILL_WIDTH,
             height = STANDBY_PILL_HEIGHT,
@@ -183,14 +183,14 @@ internal object DesktopWindowMorph {
         val targetPosition = savedPosition ?: return false
         if (job?.isActive == true) return true
         // Photograph the expanded pill before it goes away.
-        val island = DesktopIslandMonitor.islandTopCenter(ISLAND_WINDOW_SIZE)
+        val island = DesktopIslandMonitor.islandTopCenter(islandStandbyWindowSize(twoLines = false))
         val expandedHeight = if (DesktopIslandFeed.lyricsVisible.value) {
             EXPANDED_PILL_HEIGHT
         } else {
             EXPANDED_PILL_HEIGHT_NO_LYRICS
         }
         val pill = MorphRect(
-            x = island.x + (ISLAND_WINDOW_SIZE.width - EXPANDED_PILL_WIDTH) / 2f,
+            x = island.x + (STANDBY_PILL_WIDTH - EXPANDED_PILL_WIDTH) / 2f,
             y = island.y + PILL_TOP_OFFSET,
             width = EXPANDED_PILL_WIDTH,
             height = expandedHeight,

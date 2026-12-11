@@ -79,14 +79,14 @@ private fun desktopMain() = application {
     // so they keep working while the main window is hidden in the tray.
     DesktopAppLevelEffects()
     // The island window state lives here, so its position can follow the selected monitor.
-    val islandAnchor = DesktopIslandMonitor.islandTopCenter(ISLAND_WINDOW_SIZE)
+    val islandAnchor = DesktopIslandMonitor.islandTopCenter(islandStandbyWindowSize(twoLines = false))
     val islandWindowState = rememberWindowState(
         position = WindowPosition.Absolute(islandAnchor.x, islandAnchor.y),
-        size = ISLAND_WINDOW_SIZE,
+        size = islandStandbyWindowSize(twoLines = false),
     )
     val islandMonitorIndex by DesktopIslandMonitor.selected.collectAsState()
     LaunchedEffect(islandMonitorIndex) {
-        val anchor = DesktopIslandMonitor.islandTopCenter(ISLAND_WINDOW_SIZE)
+        val anchor = DesktopIslandMonitor.islandTopCenter(islandWindowState.size)
         islandWindowState.position = WindowPosition.Absolute(anchor.x, anchor.y)
     }
     Window(
@@ -188,6 +188,14 @@ private fun desktopMain() = application {
       onNext = DesktopIslandFeed.onNext,
       onPrevious = DesktopIslandFeed.onPrevious,
       windowState = islandWindowState,
+                    onWindowSizeChange = { size ->
+                        // Keep the pill top-centre on the chosen monitor
+                        // at every size: size first, then its position.
+                        islandWindowState.size = size
+                        val anchor = DesktopIslandMonitor.islandTopCenter(size)
+                        islandWindowState.position =
+                            WindowPosition.Absolute(anchor.x, anchor.y)
+                    },
     )
   }
   // The snapshot overlay window that carries the morph photograph.

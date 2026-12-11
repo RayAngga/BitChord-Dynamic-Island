@@ -72,11 +72,24 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowState
 import com.music.bitchord.data.lyrics.LyricLine
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private const val ISLAND_WINDOW_TITLE = "BitChord - Mode Poni"
 
-/** The island window, pill on top and room for a dropdown panel below it. */
-internal val ISLAND_WINDOW_SIZE = DpSize(424.dp, 200.dp)
+// The window is only ever as big as what is drawn in it: a fixed
+// 424x200 window swallowed every click in its transparent area, so
+// each state gets a window the size of the pill/card/dropdown itself
+// (plus the top offset the pill hangs from). Clicks beside the
+// standby pill now land on the app behind it.
+internal fun islandStandbyWindowSize(twoLines: Boolean): DpSize = DpSize(
+    STANDBY_PILL_WIDTH,
+    PILL_TOP_OFFSET + if (twoLines) STANDBY_PILL_HEIGHT_TWO_LINES else STANDBY_PILL_HEIGHT,
+)
+
+internal fun islandExpandedWindowSize(hasLyrics: Boolean): DpSize = DpSize(
+    EXPANDED_PILL_WIDTH,
+    PILL_TOP_OFFSET + if (hasLyrics) EXPANDED_PILL_HEIGHT else EXPANDED_PILL_HEIGHT_NO_LYRICS,
+)
 internal val ISLAND_WINDOW_SIZE_DROPDOWN = DpSize(424.dp, 480.dp)
 /** The standby pill never changes size. */
 internal val STANDBY_PILL_WIDTH = 300.dp
@@ -108,6 +121,7 @@ internal fun DesktopIsland(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     windowState: WindowState,
+    onWindowSizeChange: (DpSize) -> Unit = {},
 ) {
     val song = playback.song
     // Volume from the host own level, so the pill and the main window slider always
@@ -167,8 +181,26 @@ internal fun DesktopIsland(
         // Hidden from Alt-Tab: it is a pill, not a window.
         LaunchedEffect(Unit) { DesktopWindowsFrame.setToolWindow(ISLAND_WINDOW_TITLE) }
         // Room for the dropdown panel below the pill while one is open.
-        LaunchedEffect(dropdown) {
-            windowState.size = if (dropdown == null) ISLAND_WINDOW_SIZE else ISLAND_WINDOW_SIZE_DROPDOWN
+        // Resize the window to the target size of the current state only --
+        // never per animation frame; the pill animates inside the window.
+        // Growing is immediate (the card needs the room), shrinking waits
+        // for the pill shrink animation so it is not clipped, and a
+        // re-hover inside that window cancels the shrink, so the resize
+        // itself cannot make hover oscillate: the pill stays centred at
+        // the top of the screen in every state, under the same pointer.
+        val targetWindowSize = when {
+            dropdown != null -> ISLAND_WINDOW_SIZE_DROPDOWN
+            expanded -> islandExpandedWindowSize(showLyricLine)
+            else -> islandStandbyWindowSize(lyricLineCount >= 2)
+        }
+        LaunchedEffect(targetWindowSize) {
+            val current = windowState.size
+            if (targetWindowSize.width < current.width ||
+                targetWindowSize.height < current.height
+            ) {
+                delay(420)
+            }
+            onWindowSizeChange(targetWindowSize)
         }
         val scrimInteractionSource = remember { MutableInteractionSource() }
         Box(
