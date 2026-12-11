@@ -31,6 +31,7 @@ Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dyn
 - Klik pil di bagian mana saja: jendela utama terbuka.
 - Menutup jendela utama (tombol merah) membuat jendela **difoto, lalu fotonya menyusut di tengah layar dan terbang ke posisi poni**; mengklik poni membuat jendela **melebar kembali**. Poni hanya tampil saat jendela utama tersembunyi, dan tetap aktif (lirik berjalan terus) selama aplikasi hidup di tray.
 - Poni tidak muncul sebagai jendela terpisah di Alt-Tab.
+- Update full otomatis di dalam aplikasi (download + install senyap, lalu aplikasi dibuka lagi), dan halaman **Diagnostik** di Pengaturan untuk menyalin log poni saat ada masalah.
 
 ### Cara mengaktifkan Mode Poni
 
@@ -58,6 +59,7 @@ Sejak versi 1.9.1, Mode Poni **menyala secara bawaan** pada pemasangan baru. Mat
 
 ## Riwayat versi
 
+- **1.9.3** — Area klik poni diperbaiki: jendela poni kini sebesar pil/kartu/dropdown saja, jadi klik di samping pil standby tembus ke aplikasi di belakangnya; animasi buka jendela utama kini memakai snapshot jendela utama dari saat ditutup — mulai kecil di tengah layar dengan rasio aspek jendela utama lalu membesar di tempat sampai ukuran penuh; pengaman posisi poni agar selalu di dalam layar monitor terpilih, plus halaman **Diagnostik** di Pengaturan (info mesin + log poni di %APPDATA%\BitChord\logs yang bisa disalin dari dalam aplikasi) untuk laporan poni tidak muncul di Windows 10; dan update full otomatis di dalam aplikasi — klik Unduh mengunduh setup.exe di latar belakang dengan progress, verifikasi SHA-256/ukuran, install senyap, lalu aplikasi dibuka lagi sebagai versi baru (unduh manual via browser tetap ada sebagai fallback).
 - **1.9.2** — Animasi morph snapshot dua tahap (foto jendela menyusut di tempat lalu terbang ke poni, dan sebaliknya); volume dan lirik poni kini berjalan dari level aplikasi, lirik langsung berganti mengikuti lagu; poni melebar baru dengan slider volume, pengalih output audio, saklar lirik, dan daftar putar; pemilih monitor untuk poni di Pengaturan.
 
 - **1.9.1** — Lirik tetap berjalan saat jendela tidak fokus; lirik poni tampil 1–2 baris utuh; material jendela (Mica/Acrylic) dan saklar tampilan berfungsi lagi; poni tidak muncul di Alt-Tab; poni tetap aktif saat jendela utama tersembunyi; animasi jendela menyusut ke poni dan melebar kembali; Mode Poni menyala secara bawaan.

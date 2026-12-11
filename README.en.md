@@ -31,6 +31,7 @@ BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on
 - Click anywhere on the pill to open the main window.
 - Closing the main window (red button) **snapshots the window; the snapshot shrinks at screen center, then flies up to the island position**; clicking the island **expands the window back**. The island is only visible while the main window is hidden, and it stays live (lyrics keep scrolling) while the app runs in the tray.
 - The island does not appear as a separate window in Alt-Tab.
+- Full automatic in-app updates (download + silent install, then the app reopens), and a **Diagnostics** section in Settings to copy the island log when something is wrong.
 
 ### How to enable Dynamic Island Mode
 
@@ -58,6 +59,7 @@ Since version 1.9.1, Dynamic Island Mode is **enabled by default** on fresh inst
 
 ### Changelog
 
+- **1.9.3** — Island click area fixed: the island window is now only as big as the pill/card/dropdown, so clicks beside the standby pill pass through to the app behind it; the main-window open animation now uses the main-window snapshot taken when it was hidden — starting small in the centre of the screen at the main window aspect ratio, then growing in place to full size; an island position guard keeps the pill inside the chosen monitor, plus a **Diagnostics** section in Settings (machine info + island log in %APPDATA%\BitChord\logs, copyable from inside the app) for the Windows 10 no-island report; and full automatic in-app updates — Download fetches setup.exe in the background with progress, verifies SHA-256/size, installs silently, and reopens the app as the new version (manual browser download remains as a fallback).
 - **1.9.2** — Two-stage snapshot morph (the window photo shrinks in place, then flies to the island, and back); island volume and lyrics now run at the application level, lyrics now switch immediately with the track; wider island with a volume slider, audio output picker, lyrics toggle, and queue; monitor picker for the island in Settings.
 
 - **1.9.1** — Lyrics keep moving while the window is unfocused; island lyrics shown as 1–2 full lines; window material (Mica/Acrylic) and the appearance toggles work again; island hidden from Alt-Tab; island stays live while the main window is hidden; window-to-island morph animation; Dynamic Island Mode on by default.
