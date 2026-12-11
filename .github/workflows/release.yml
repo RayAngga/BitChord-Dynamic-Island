@@ -93,17 +93,17 @@ jobs:
       - name: Build Windows 10 setup (software rendering)
         shell: pwsh
         run: |
-          $v = "${{ steps.version.outputs.version }}"
+          $v = "${{ steps.version.outputs.value }}"
           # Delete previous packaging output so Gradle/jpackage cannot reuse
           # the normal (GPU) app image for this variant.
           Remove-Item -Recurse -Force -ErrorAction SilentlyContinue desktopApp/build/compose/binaries
-          .\gradlew.bat :desktopApp:packageExe "-Pbitchord.version=$v" "-Pbitchord.windows10=true" --stacktrace
+          .\gradlew.bat :desktopApp:createDistributable :desktopApp:packageExe "-Pbitchord.version=$v" "-Pbitchord.windows10=true" --stacktrace
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Collect Windows 10 setup
         shell: pwsh
         run: |
-          $v = "${{ steps.version.outputs.version }}"
+          $v = "${{ steps.version.outputs.value }}"
           $cfg = Get-ChildItem -Recurse desktopApp/build/compose/binaries -Filter *.cfg | Select-Object -First 1
           if (-not $cfg) { throw "No .cfg found in Windows 10 app image" }
           $cfgText = Get-Content $cfg.FullName -Raw
