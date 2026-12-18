@@ -2,6 +2,7 @@ package com.music.bitchord.playback.karaoke
 
 import com.music.bitchord.playback.KaraokeMaskSource
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
@@ -39,7 +40,13 @@ class TrackMasks(private val compute: (index: Int) -> Result) : KaraokeMaskSourc
     @Volatile private var wantedSeconds = 0.0
     @Volatile private var lastIndex = Int.MAX_VALUE
     /** How long the last window took to work out, decode included. */
-    @Volatile private var computeSeconds = 0.0
+    // Seeded from the benchmark so the first window is scheduled far
+    // enough ahead to build a buffer; unseeded it landed under the
+    // playhead and was used up before the next window was ready.
+    @Volatile var seedComputeSeconds = 0.0
+
+    @Volatile var computeSeconds = 0.0
+        private set
 
     @Volatile var failed = false
         private set
@@ -65,7 +72,10 @@ class TrackMasks(private val compute: (index: Int) -> Result) : KaraokeMaskSourc
         return when (val result = compute(index)) {
             is Result.Ready -> {
                 windows[index] = result.window
-                computeSeconds = (System.nanoTime() - began) / 1e9
+                val elapsed = (System.nanoTime() - began) / 1e9
+        // Decay slowly: one fast window must not shrink the buffer the
+        // schedule relies on; one slow window grows it at once.
+        computeSeconds = maxOf(elapsed, computeSeconds * 0.85)
                 true
             }
             Result.NotYet -> false
@@ -99,8 +109,24 @@ class TrackMasks(private val compute: (index: Int) -> Result) : KaraokeMaskSourc
      * sink already past what is done, the three from where it will be once one more is.
      */
     private fun neededIndices(): IntRange {
-        val ahead = if (windowFor(wantedSeconds) != null) 0.0 else computeSeconds
-        val first = indexAt(wantedSeconds + ahead)
+        if (windowFor(wantedSeconds) != null) {
+            val first = indexAt(wantedSeconds)
+            return first..first + 2
+        }
+        // Nothing under the playhead: start far enough ahead that the
+        // first window is still playing when the second one lands. The
+        // first is ready at wanted + compute, the second at wanted +
+        // 2 * compute, so the first must not end before then. Starting
+        // at the window that merely contains wanted + compute (the old
+        // rule) left only its tail usable and opened a fail-open gap
+        // before every following window: the audible putus-putus.
+        val compute = maxOf(computeSeconds, seedComputeSeconds)
+        val earliestStart =
+            wantedSeconds + 2 * compute - SEGMENT_SECONDS + BUFFER_SAFETY_SECONDS
+        val first = maxOf(
+            indexAt(wantedSeconds),
+            ceil(earliestStart / STEP_SECONDS).toInt(),
+        )
         return first..first + 2
     }
 
@@ -118,6 +144,8 @@ class TrackMasks(private val compute: (index: Int) -> Result) : KaraokeMaskSourc
 
     companion object {
         const val STEP_SECONDS = 7.3
+        const val SEGMENT_SECONDS = 7.8
+        const val BUFFER_SAFETY_SECONDS = 0.75
         const val EDGE_SECONDS = 0.25
         const val MODEL_RATE = StemSeparator.RATE
         const val MODEL_FPS = MODEL_RATE / StemSeparator.HOP

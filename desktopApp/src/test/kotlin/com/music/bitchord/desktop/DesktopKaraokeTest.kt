@@ -60,9 +60,9 @@ class DesktopKaraokeTest {
 
     @Test
     fun benchmarkMustStayWellInsideWindowStep() {
-        assertTrue(DesktopKaraoke.isBenchmarkFastEnough(6_500))
-        assertFalse(DesktopKaraoke.isBenchmarkFastEnough(6_501))
-        assertFalse(DesktopKaraoke.isBenchmarkFastEnough(7_300))
+        assertTrue(DesktopKaraoke.isBenchmarkFastEnough(5_800))
+        assertFalse(DesktopKaraoke.isBenchmarkFastEnough(5_801))
+        assertFalse(DesktopKaraoke.isBenchmarkFastEnough(6_500))
     }
 
     @Test
@@ -119,4 +119,35 @@ class DesktopKaraokeTest {
         assertTrue(masks.sharesAt(0, 44_100, 0, shares))
         assertTrue(shares.all { it in 0.24f..0.26f })
     }
+
+    @Test
+    fun slowComputeSchedulesFirstWindowAheadToBuildBuffer() {
+        // Regression: with ~6.5 s per window the old schedule started at
+        // the window under the playhead, used up its tail before the
+        // next window landed, and the cut dropped in and out.
+        val requested = mutableListOf<Int>()
+        val masks = TrackMasks { index ->
+            requested += index
+            TrackMasks.Result.Ready(
+                TrackMasks.Window(
+                    index * TrackMasks.STEP_SECONDS,
+                    Stems(ByteArray(StemSeparator.STEMS * StemSeparator.CHANNELS * StemSeparator.BINS * 4) { 64 }, 4),
+                ),
+            )
+        }
+        masks.seedComputeSeconds = 6.5
+        masks.playheadAt(0.0)
+        assertTrue(masks.step())
+        assertEquals(listOf(1), requested)
+    }
+
+    @Test
+    fun karaokeThreadsUseDesktopCoresButLeaveHeadroom() {
+        assertEquals(2, karaokeThreads(2))
+        assertEquals(2, karaokeThreads(4))
+        assertEquals(4, karaokeThreads(6))
+        assertEquals(6, karaokeThreads(8))
+        assertEquals(6, karaokeThreads(16))
+    }
+
 }

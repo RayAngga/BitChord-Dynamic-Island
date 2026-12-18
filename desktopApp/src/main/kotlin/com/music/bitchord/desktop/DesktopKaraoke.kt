@@ -52,7 +52,12 @@ object DesktopKaraoke {
         "2b7ea1b451dc18a4c51d25ffbd4e4b3d4570bd9a1798425ba421f05b29abede5"
     const val LATENCY_FRAMES = StemCut.LATENCY
     // A window must be inferred well inside the 7.3 s step to stay ahead.
-    const val BENCHMARK_LIMIT_MILLIS = 6_500L
+    // Inference alone must leave room for decode inside the 7.3 s
+    // window step; 6.5 s passed PCs whose total per window then
+    // exceeded the step and dropped in and out.
+    const val BENCHMARK_LIMIT_MILLIS = 5_800L
+    const val DECODE_ALLOWANCE_SECONDS = 1.0
+    const val STEP_SAMPLES = 321_930
 
     private val _state = MutableStateFlow(DesktopKaraokeUiState())
     val state: StateFlow<DesktopKaraokeUiState> = _state.asStateFlow()
@@ -70,6 +75,16 @@ object DesktopKaraoke {
     @Volatile private var snapshot: TrackSnapshot? = null
     @Volatile private var generation = 0
     @Volatile private var benchmarkPassed = false
+    @Volatile private var benchmarkMillis = 0L
+    @Volatile private var workerThread: Thread? = null
+    // One decoder reused across windows of a track, plus the 0.5 s tail
+    // the next window overlaps. Opening and seeking a fresh network
+    // decoder per window added seconds the benchmark never measured.
+    private var windowDecoder: DesktopAudioDecoder? = null
+    private var windowDecoderIndex = Int.MIN_VALUE
+    private var windowDecoderUrl: String? = null
+    private var tailLeft: FloatArray? = null
+    private var tailRight: FloatArray? = null
     @Volatile private var masks: TrackMasks? = null
     @Volatile private var maskTrackId: String? = null
 
@@ -134,6 +149,10 @@ object DesktopKaraoke {
     private fun disableInternal(status: DesktopKaraokeStatus, error: String?) {
         enabled = false
         generation++
+        // Wake the worker now instead of letting it finish the current
+        // window; its finally block closes the decoder and the ONNX
+        // session and asks for the memory back.
+        workerThread?.interrupt()
         masks = null
         maskTrackId = null
         boundTrackId = null
@@ -305,15 +324,18 @@ object DesktopKaraoke {
         val result = separator.separate(left, right) ?: return false
         val wallMillis = (System.nanoTime() - started) / 1_000_000L
         val millis = maxOf(result.millis, wallMillis)
+        benchmarkMillis = millis
         log("benchmark inference " + millis + " ms for a 7.8 s window")
         return isBenchmarkFastEnough(millis)
     }
 
     private fun runWorker(gen: Int) {
+        workerThread = Thread.currentThread()
+        Thread.currentThread().priority = Thread.MAX_PRIORITY
         var separator: StemSeparator? = null
         try {
             if (!enabled || gen != generation) return
-            separator = StemSeparator({ modelFile().absolutePath }, threads = 2)
+            separator = StemSeparator({ modelFile().absolutePath }, threads = karaokeThreads())
             if (!benchmarkPassed) {
                 if (!runBenchmark(separator)) {
                     if (gen == generation) {
@@ -337,7 +359,11 @@ object DesktopKaraoke {
                     trackMasks = TrackMasks { index ->
                         computeWindow(sep, stream, duration, index)
                     }
-                    masks = trackMasks
+                    // Seed the schedule with the measured inference time plus a
+        // decode allowance so the first window builds a buffer instead
+        // of landing under the playhead and running dry.
+        trackMasks.seedComputeSeconds = benchmarkMillis / 1000.0 + DECODE_ALLOWANCE_SECONDS
+        masks = trackMasks
                     maskTrackId = current.id
                 }
                 val positionSeconds = current.positionUs / 1_000_000.0
@@ -360,7 +386,16 @@ object DesktopKaraoke {
                 )
             }
         } finally {
+            closeWindowDecoder()
             try { separator?.close() } catch (ignored: Throwable) { }
+            if (generation == gen) masks = null
+            if (workerThread === Thread.currentThread()) workerThread = null
+            Thread.interrupted()
+            // The session, masks and decoder buffers are unreachable now;
+            // ask the JVM to collect and uncommit so RAM falls back
+            // towards the pre-karaoke baseline instead of staying at the
+            // karaoke peak until some later allocation forces a GC.
+            System.gc()
         }
     }
 
@@ -374,58 +409,86 @@ object DesktopKaraoke {
         if (durationSeconds > 0.0 && startSeconds >= durationSeconds) {
             return TrackMasks.Result.PastEnd
         }
-        val decoder = DesktopAudioDecoder()
+        val left = FloatArray(StemSeparator.SEGMENT_SAMPLES)
+        val right = FloatArray(StemSeparator.SEGMENT_SAMPLES)
+        // Sequential windows reuse one decoder and the 0.5 s tail the
+        // next window overlaps, decoding only the new 7.3 s step. A
+        // fresh decoder per window re-opened the network stream and
+        // seeked every step, adding unmeasured seconds that made masks
+        // arrive late. Only a jump (seek, track change, first window)
+        // opens and seeks.
+        val overlap = StemSeparator.SEGMENT_SAMPLES - STEP_SAMPLES
+        val sequential = windowDecoder != null && windowDecoderUrl == stream.url &&
+            index == windowDecoderIndex + 1 && tailLeft != null && tailRight != null
         try {
-            val opened = decoder.open(
-                stream.url,
-                stream.headers,
-                DesktopPcmFormat(
-                    sampleRate = 44_100,
-                    channels = 2,
-                    bytesPerSample = 4,
-                    isFloat = true,
-                ),
-                stream.windowedReads,
-                stream.transport,
-            )
-            if (opened.isFailure) {
-                log("mask decoder open failed: " + opened.exceptionOrNull()?.message)
-                return TrackMasks.Result.Failed
+            val decoder: DesktopAudioDecoder
+            var filled = 0
+            if (sequential) {
+                decoder = windowDecoder!!
+                System.arraycopy(tailLeft!!, 0, left, 0, overlap)
+                System.arraycopy(tailRight!!, 0, right, 0, overlap)
+                filled = overlap
+            } else {
+                closeWindowDecoder()
+                decoder = DesktopAudioDecoder()
+                val opened = decoder.open(
+                    stream.url,
+                    stream.headers,
+                    DesktopPcmFormat(
+                        sampleRate = 44_100,
+                        channels = 2,
+                        bytesPerSample = 4,
+                        isFloat = true,
+                    ),
+                    stream.windowedReads,
+                    stream.transport,
+                )
+                if (opened.isFailure) {
+                    decoder.close()
+                    return TrackMasks.Result.Failed
+                }
+                windowDecoder = decoder
+                windowDecoderUrl = stream.url
+                if (startSeconds > 0.0) {
+                    decoder.seek((startSeconds * 1_000_000.0).toLong())
+                }
             }
-            decoder.seek((startSeconds * 1_000_000.0).roundToLong())
-            val left = FloatArray(StemSeparator.SEGMENT_SAMPLES)
-            val right = FloatArray(StemSeparator.SEGMENT_SAMPLES)
-            var frames = 0
-            while (frames < StemSeparator.SEGMENT_SAMPLES) {
+            while (filled < StemSeparator.SEGMENT_SAMPLES) {
                 val block = decoder.readSamples() ?: break
-                if (block.isEmpty()) break
-                var i = 0
-                while (i + 1 < block.size && frames < StemSeparator.SEGMENT_SAMPLES) {
-                    left[frames] = block[i]
-                    right[frames] = block[i + 1]
-                    frames++
-                    i += 2
+                val frames = minOf(block.size / 2, StemSeparator.SEGMENT_SAMPLES - filled)
+                if (frames <= 0) break
+                for (i in 0 until frames) {
+                    left[filled + i] = block[i * 2]
+                    right[filled + i] = block[i * 2 + 1]
                 }
+                filled += frames
             }
-            if (frames == 0) {
-                return if (durationSeconds > 0.0 && startSeconds + 0.5 >= durationSeconds) {
-                    TrackMasks.Result.PastEnd
-                } else {
-                    TrackMasks.Result.Failed
-                }
+            if (filled == 0) {
+                closeWindowDecoder()
+                return TrackMasks.Result.PastEnd
             }
-            val result = separator.separate(left, right)
-                ?: return TrackMasks.Result.Failed
-            return TrackMasks.Result.Ready(
-                TrackMasks.Window(startSeconds = startSeconds, stems = result.stems)
-            )
-        } catch (error: Throwable) {
-            log("mask window failed: " + error.message)
+            tailLeft = left.copyOfRange(STEP_SAMPLES, StemSeparator.SEGMENT_SAMPLES)
+            tailRight = right.copyOfRange(STEP_SAMPLES, StemSeparator.SEGMENT_SAMPLES)
+            windowDecoderIndex = index
+        } catch (failure: Throwable) {
+            closeWindowDecoder()
+            if (failure is InterruptedException) throw failure
             return TrackMasks.Result.Failed
-        } finally {
-            try { decoder.close() } catch (ignored: Throwable) { }
         }
+        val result = separator.separate(left, right)
+            ?: return TrackMasks.Result.Failed
+        return TrackMasks.Result.Ready(TrackMasks.Window(startSeconds, result.stems))
     }
+
+    private fun closeWindowDecoder() {
+        try { windowDecoder?.close() } catch (ignored: Throwable) { }
+        windowDecoder = null
+        windowDecoderUrl = null
+        windowDecoderIndex = Int.MIN_VALUE
+        tailLeft = null
+        tailRight = null
+    }
+
 
     // Audio-thread stage. Only touched from the playback engine thread.
     private val cut = StemCut(channels = 2)
@@ -479,3 +542,13 @@ object DesktopKaraoke {
         return true
     }
 }
+
+
+/**
+ * ONNX intra-op threads for the mask worker. Two threads (the phone
+ * setting this was ported from) left desktop cores idle while
+ * inference ran close to the window step; use most cores but keep
+ * two free for playback, decode and the island UI.
+ */
+fun karaokeThreads(cores: Int = Runtime.getRuntime().availableProcessors()): Int =
+(cores - 2).coerceIn(2, 6)
