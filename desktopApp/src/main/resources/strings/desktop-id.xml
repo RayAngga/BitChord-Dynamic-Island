@@ -105,4 +105,20 @@
     <string name="d_installing_update">Memasang pembaruan, aplikasi akan dibuka lagi…</string>
     <string name="d_update_failed">Pembaruan gagal:</string>
     <string name="d_download_manual">Unduh manual</string>
+    <string name="d_karaoke">Karaoke</string>
+    <string name="d_karaoke_vocal">Vokal</string>
+    <string name="d_karaoke_drums">Drum</string>
+    <string name="d_karaoke_bass">Bass</string>
+    <string name="d_karaoke_other">Lainnya</string>
+    <string name="d_karaoke_active">Vokal diturunkan · aktif</string>
+    <string name="d_karaoke_preparing">Menyiapkan…</string>
+    <string name="d_karaoke_auto_off">Mati otomatis di lagu berikutnya</string>
+    <string name="d_karaoke_reset">Atur ulang</string>
+    <string name="d_karaoke_model_desc">Karaoke menurunkan vokal langsung di perangkatmu. Model pemisah suara perlu diunduh sekali; lagu tetap jalan selama mengunduh.</string>
+    <string name="d_karaoke_download_model">Unduh model · 25,6 MB</string>
+    <string name="d_karaoke_downloading">Mengunduh model…</string>
+    <string name="d_karaoke_download_failed">Unduhan model gagal. Periksa koneksi lalu coba lagi.</string>
+    <string name="d_karaoke_retry">Coba lagi</string>
+    <string name="d_karaoke_too_slow">Perangkat ini tidak cukup kuat untuk Karaoke real-time, jadi fitur dimatikan.</string>
+    <string name="d_karaoke_error">Karaoke berhenti karena kesalahan. Suara kembali normal.</string>
 </resources>

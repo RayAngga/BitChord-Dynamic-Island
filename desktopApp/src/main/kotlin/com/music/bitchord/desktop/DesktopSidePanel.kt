@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ internal fun DesktopSidePanelColumn(
 ) {
     // Held through the exit, so the column slides out with what it had in it rather than empty.
     var shown by remember { mutableStateOf(panel) }
+    val karaokeState by DesktopKaraoke.state.collectAsState()
     if (panel != null) shown = panel
     AnimatedVisibility(
         visible = panel != null,
@@ -89,7 +91,10 @@ internal fun DesktopSidePanelColumn(
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f),
                             )
-                            DesktopToolbarButton(onClick = onClose, size = 28.dp) {
+                            if (shown == DesktopSidePanel.LYRICS) {
+                        DesktopKaraokePill(Modifier.padding(end = 8.dp))
+                    }
+                    DesktopToolbarButton(onClick = onClose, size = 28.dp) {
                                 Icon(
                                     Icons.Rounded.Close,
                                     DesktopStrings["close", "Close"],
@@ -110,6 +115,11 @@ internal fun DesktopSidePanelColumn(
                         ) {
                             content(which)
                         }
+                    if (shown == DesktopSidePanel.LYRICS && karaokeState.enabled) {
+                        DesktopKaraokePanel(
+                            Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                        )
+                    }
                     }
                 }
             }

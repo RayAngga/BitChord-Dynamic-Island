@@ -105,4 +105,20 @@
     <string name="d_update_failed">Güncelleme başarısız:</string>
     <string name="d_download_manual">Elle indir</string>
     <string name="d_download">İndir</string>
+    <string name="d_karaoke">Karaoke</string>
+    <string name="d_karaoke_vocal">Vokal</string>
+    <string name="d_karaoke_drums">Davul</string>
+    <string name="d_karaoke_bass">Bas</string>
+    <string name="d_karaoke_other">Diğer</string>
+    <string name="d_karaoke_active">Vokal azaltıldı · aktif</string>
+    <string name="d_karaoke_preparing">Hazırlanıyor…</string>
+    <string name="d_karaoke_auto_off">Sonraki şarkıda otomatik kapanır</string>
+    <string name="d_karaoke_reset">Sıfırla</string>
+    <string name="d_karaoke_model_desc">Karaoke, vokalı cihazınızda azaltır. Parça ayırma modeli bir kez indirilir; indirme sırasında şarkı çalmaya devam eder.</string>
+    <string name="d_karaoke_download_model">Modeli indir · 25,6 MB</string>
+    <string name="d_karaoke_downloading">Model indiriliyor…</string>
+    <string name="d_karaoke_download_failed">Model indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="d_karaoke_retry">Tekrar dene</string>
+    <string name="d_karaoke_too_slow">Bu cihaz gerçek zamanlı Karaoke için yeterince hızlı değil, bu yüzden kapatıldı.</string>
+    <string name="d_karaoke_error">Karaoke bir hatadan sonra durduruldu. Ses normale döndü.</string>
 </resources>

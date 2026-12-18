@@ -105,4 +105,20 @@
     <string name="d_update_failed">Aktualizacja nie powiodła się:</string>
     <string name="d_download_manual">Pobierz ręcznie</string>
     <string name="d_download">Pobierz</string>
+    <string name="d_karaoke">Karaoke</string>
+    <string name="d_karaoke_vocal">Wokal</string>
+    <string name="d_karaoke_drums">Perkusja</string>
+    <string name="d_karaoke_bass">Bas</string>
+    <string name="d_karaoke_other">Inne</string>
+    <string name="d_karaoke_active">Wokal ściszony · aktywne</string>
+    <string name="d_karaoke_preparing">Przygotowywanie…</string>
+    <string name="d_karaoke_auto_off">Wyłącza się automatycznie przy następnym utworze</string>
+    <string name="d_karaoke_reset">Resetuj</string>
+    <string name="d_karaoke_model_desc">Karaoke ścisza wokal na Twoim urządzeniu. Model separacji ścieżek pobiera się raz; utwór gra dalej podczas pobierania.</string>
+    <string name="d_karaoke_download_model">Pobierz model · 25,6 MB</string>
+    <string name="d_karaoke_downloading">Pobieranie modelu…</string>
+    <string name="d_karaoke_download_failed">Pobieranie modelu nie powiodło się. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="d_karaoke_retry">Spróbuj ponownie</string>
+    <string name="d_karaoke_too_slow">To urządzenie jest za wolne do Karaoke w czasie rzeczywistym, więc je wyłączono.</string>
+    <string name="d_karaoke_error">Karaoke zatrzymano po błędzie. Dźwięk wrócił do normy.</string>
 </resources>

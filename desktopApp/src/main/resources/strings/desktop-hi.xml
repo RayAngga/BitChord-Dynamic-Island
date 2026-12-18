@@ -105,4 +105,20 @@
     <string name="d_update_failed">अपडेट विफल:</string>
     <string name="d_download_manual">मैन्युअल डाउनलोड</string>
     <string name="d_download">डाउनलोड</string>
+    <string name="d_karaoke">Karaoke</string>
+    <string name="d_karaoke_vocal">Vocals</string>
+    <string name="d_karaoke_drums">Drums</string>
+    <string name="d_karaoke_bass">Bass</string>
+    <string name="d_karaoke_other">Other</string>
+    <string name="d_karaoke_active">Vocals lowered · on</string>
+    <string name="d_karaoke_preparing">Preparing…</string>
+    <string name="d_karaoke_auto_off">Turns off on the next song</string>
+    <string name="d_karaoke_reset">Reset</string>
+    <string name="d_karaoke_model_desc">Karaoke lowers the vocals on your device. The stem-separation model downloads once; the song keeps playing while it downloads.</string>
+    <string name="d_karaoke_download_model">Download model · 25.6 MB</string>
+    <string name="d_karaoke_downloading">Downloading model…</string>
+    <string name="d_karaoke_download_failed">Model download failed. Check your connection and try again.</string>
+    <string name="d_karaoke_retry">Try again</string>
+    <string name="d_karaoke_too_slow">This device is not fast enough for real-time Karaoke, so it was turned off.</string>
+    <string name="d_karaoke_error">Karaoke stopped after an error. Audio is back to normal.</string>
 </resources>

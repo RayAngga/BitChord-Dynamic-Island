@@ -105,4 +105,20 @@
     <string name="d_update_failed">Update fehlgeschlagen:</string>
     <string name="d_download_manual">Manuell herunterladen</string>
     <string name="d_download">Herunterladen</string>
+    <string name="d_karaoke">Karaoke</string>
+    <string name="d_karaoke_vocal">Gesang</string>
+    <string name="d_karaoke_drums">Schlagzeug</string>
+    <string name="d_karaoke_bass">Bass</string>
+    <string name="d_karaoke_other">Andere</string>
+    <string name="d_karaoke_active">Gesang abgesenkt · aktiv</string>
+    <string name="d_karaoke_preparing">Vorbereitung…</string>
+    <string name="d_karaoke_auto_off">Schaltet beim nächsten Song automatisch aus</string>
+    <string name="d_karaoke_reset">Zurücksetzen</string>
+    <string name="d_karaoke_model_desc">Karaoke senkt den Gesang auf deinem Gerät ab. Das Stem-Trennmodell wird einmal heruntergeladen; der Song spielt währenddessen weiter.</string>
+    <string name="d_karaoke_download_model">Modell herunterladen · 25,6 MB</string>
+    <string name="d_karaoke_downloading">Modell wird heruntergeladen…</string>
+    <string name="d_karaoke_download_failed">Download des Modells fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="d_karaoke_retry">Erneut versuchen</string>
+    <string name="d_karaoke_too_slow">Dieses Gerät ist für Echtzeit-Karaoke nicht schnell genug, daher wurde es ausgeschaltet.</string>
+    <string name="d_karaoke_error">Karaoke wurde nach einem Fehler gestoppt. Der Ton ist wieder normal.</string>
 </resources>

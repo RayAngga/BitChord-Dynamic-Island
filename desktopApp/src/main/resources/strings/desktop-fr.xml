@@ -105,4 +105,20 @@
     <string name="d_update_failed">Échec de la mise à jour :</string>
     <string name="d_download_manual">Télécharger manuellement</string>
     <string name="d_download">Télécharger</string>
+    <string name="d_karaoke">Karaoké</string>
+    <string name="d_karaoke_vocal">Voix</string>
+    <string name="d_karaoke_drums">Batterie</string>
+    <string name="d_karaoke_bass">Basse</string>
+    <string name="d_karaoke_other">Autres</string>
+    <string name="d_karaoke_active">Voix réduite · actif</string>
+    <string name="d_karaoke_preparing">Préparation…</string>
+    <string name="d_karaoke_auto_off">Se désactive automatiquement au titre suivant</string>
+    <string name="d_karaoke_reset">Réinitialiser</string>
+    <string name="d_karaoke_model_desc">Le karaoké réduit la voix sur votre appareil. Le modèle de séparation des pistes se télécharge une fois; la musique continue pendant le téléchargement.</string>
+    <string name="d_karaoke_download_model">Télécharger le modèle · 25,6 Mo</string>
+    <string name="d_karaoke_downloading">Téléchargement du modèle…</string>
+    <string name="d_karaoke_download_failed">Échec du téléchargement du modèle. Vérifiez votre connexion et réessayez.</string>
+    <string name="d_karaoke_retry">Réessayer</string>
+    <string name="d_karaoke_too_slow">Cet appareil est trop lent pour le karaoké en temps réel, il a donc été désactivé.</string>
+    <string name="d_karaoke_error">Le karaoké a été arrêté après une erreur. Le son est revenu à la normale.</string>
 </resources>

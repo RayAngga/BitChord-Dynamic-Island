@@ -105,4 +105,20 @@
     <string name="d_update_failed">Обновление не удалось:</string>
     <string name="d_download_manual">Скачать вручную</string>
     <string name="d_download">Скачать</string>
+    <string name="d_karaoke">Караоке</string>
+    <string name="d_karaoke_vocal">Вокал</string>
+    <string name="d_karaoke_drums">Барабаны</string>
+    <string name="d_karaoke_bass">Бас</string>
+    <string name="d_karaoke_other">Другое</string>
+    <string name="d_karaoke_active">Вокал приглушен · активно</string>
+    <string name="d_karaoke_preparing">Подготовка…</string>
+    <string name="d_karaoke_auto_off">Автоматически выключается на следующем треке</string>
+    <string name="d_karaoke_reset">Сбросить</string>
+    <string name="d_karaoke_model_desc">Караоке приглушает вокал на вашем устройстве. Модель разделения дорожек скачивается один раз; музыка продолжает играть во время загрузки.</string>
+    <string name="d_karaoke_download_model">Скачать модель · 25,6 МБ</string>
+    <string name="d_karaoke_downloading">Загрузка модели…</string>
+    <string name="d_karaoke_download_failed">Не удалось скачать модель. Проверьте соединение и попробуйте снова.</string>
+    <string name="d_karaoke_retry">Попробовать снова</string>
+    <string name="d_karaoke_too_slow">Это устройство недостаточно быстрое для караоке в реальном времени, поэтому оно выключено.</string>
+    <string name="d_karaoke_error">Караоке остановлено после ошибки. Звук снова обычный.</string>
 </resources>

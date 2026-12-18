@@ -105,4 +105,20 @@
     <string name="d_update_failed">Aggiornamento non riuscito:</string>
     <string name="d_download_manual">Scarica manualmente</string>
     <string name="d_download">Scarica</string>
+    <string name="d_karaoke">Karaoke</string>
+    <string name="d_karaoke_vocal">Voce</string>
+    <string name="d_karaoke_drums">Batteria</string>
+    <string name="d_karaoke_bass">Basso</string>
+    <string name="d_karaoke_other">Altri</string>
+    <string name="d_karaoke_active">Voce ridotta · attivo</string>
+    <string name="d_karaoke_preparing">Preparazione…</string>
+    <string name="d_karaoke_auto_off">Si spegne automaticamente alla canzone successiva</string>
+    <string name="d_karaoke_reset">Reimposta</string>
+    <string name="d_karaoke_model_desc">Karaoke riduce la voce sul tuo dispositivo. Il modello di separazione delle tracce viene scaricato una volta; la canzone continua durante il download.</string>
+    <string name="d_karaoke_download_model">Scarica modello · 25,6 MB</string>
+    <string name="d_karaoke_downloading">Download del modello…</string>
+    <string name="d_karaoke_download_failed">Download del modello non riuscito. Controlla la connessione e riprova.</string>
+    <string name="d_karaoke_retry">Riprova</string>
+    <string name="d_karaoke_too_slow">Questo dispositivo non è abbastanza veloce per Karaoke in tempo reale, quindi è stato disattivato.</string>
+    <string name="d_karaoke_error">Karaoke interrotto dopo un errore. Audio di nuovo normale.</string>
 </resources>

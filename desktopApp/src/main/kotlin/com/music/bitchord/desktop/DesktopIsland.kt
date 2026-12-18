@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -56,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -81,8 +83,8 @@ private const val ISLAND_WINDOW_TITLE = "BitChord - Mode Poni"
 // each state gets a window the size of the pill/card/dropdown itself
 // (plus the top offset the pill hangs from). Clicks beside the
 // standby pill now land on the app behind it.
-internal fun islandStandbyWindowSize(twoLines: Boolean): DpSize = DpSize(
-    STANDBY_PILL_WIDTH,
+internal fun islandStandbyWindowSize(twoLines: Boolean, karaoke: Boolean = false): DpSize = DpSize(
+    if (karaoke) STANDBY_KARAOKE_PILL_WIDTH else STANDBY_PILL_WIDTH,
     PILL_TOP_OFFSET + if (twoLines) STANDBY_PILL_HEIGHT_TWO_LINES else STANDBY_PILL_HEIGHT,
 )
 
@@ -93,6 +95,7 @@ internal fun islandExpandedWindowSize(hasLyrics: Boolean): DpSize = DpSize(
 internal val ISLAND_WINDOW_SIZE_DROPDOWN = DpSize(424.dp, 480.dp)
 /** The standby pill never changes size. */
 internal val STANDBY_PILL_WIDTH = 300.dp
+private val STANDBY_KARAOKE_PILL_WIDTH = 356.dp
 internal val STANDBY_PILL_HEIGHT = 28.dp
 internal val STANDBY_PILL_HEIGHT_TWO_LINES = 44.dp
 /** The expanded card: 400dp wide, its height hugging its content. */
@@ -102,7 +105,7 @@ internal val EXPANDED_PILL_HEIGHT_NO_LYRICS = 128.dp
 internal val PILL_TOP_OFFSET = 8.dp
 internal val PILL_CORNER_RADIUS = 24.dp
 
-private enum class IslandDropdown { OUTPUT, QUEUE }
+private enum class IslandDropdown { OUTPUT, KARAOKE, QUEUE }
 
 /**
  * The Dynamic Island: a pill floating at the top of the selected monitor.
@@ -128,6 +131,7 @@ internal fun DesktopIsland(
     // read the same state.
     val volume by DesktopPlayerHost.volume.level.collectAsState()
     val lyricsVisible by DesktopIslandFeed.lyricsVisible.collectAsState()
+    val karaokeState by DesktopKaraoke.state.collectAsState()
     val currentLyric = remember(lyricLines, playback.positionMs) {
         val index = lyricLines.indexOfLast { it.timeMs <= playback.positionMs }
         lyricLines.getOrNull(index)?.text?.takeIf { it.isNotBlank() }
@@ -138,7 +142,7 @@ internal fun DesktopIsland(
     var dropdown by remember { mutableStateOf<IslandDropdown?>(null) }
     val expanded = isHovered || dropdown != null
     val pillWidth by animateDpAsState(
-        targetValue = if (expanded) EXPANDED_PILL_WIDTH else STANDBY_PILL_WIDTH,
+        targetValue = if (expanded) EXPANDED_PILL_WIDTH else if (karaokeState.enabled) STANDBY_KARAOKE_PILL_WIDTH else STANDBY_PILL_WIDTH,
         animationSpec = tween(340),
         label = "islandWidth",
     )
@@ -192,7 +196,7 @@ internal fun DesktopIsland(
         val targetWindowSize = when {
             dropdown != null -> ISLAND_WINDOW_SIZE_DROPDOWN
             expanded -> islandExpandedWindowSize(showLyricLine)
-            else -> islandStandbyWindowSize(lyricLineCount >= 2)
+            else -> islandStandbyWindowSize(lyricLineCount >= 2, karaokeState.enabled)
         }
         LaunchedEffect(targetWindowSize) {
             val current = windowState.size
@@ -338,6 +342,32 @@ internal fun DesktopIsland(
                                 ) {
                                     Icon(Icons.Rounded.Headphones, "Output audio", tint = Color(0xFFC9CCD1), modifier = Modifier.size(19.dp))
                                 }
+            Box {
+                IconButton(
+                    onClick = {
+                        dropdown = if (dropdown == IslandDropdown.KARAOKE) null
+                        else IslandDropdown.KARAOKE
+                    },
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        Icons.Rounded.Mic,
+                        contentDescription = karaokeString("d_karaoke", "Karaoke"),
+                        tint = if (dropdown == IslandDropdown.KARAOKE || karaokeState.enabled) {
+                            KaraokeGold
+                        } else {
+                            Color(0xFFC9CCD1)
+                        },
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
+                if (karaokeState.enabled) {
+                    Box(
+                        Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp)
+                            .size(6.dp).clip(CircleShape).background(KaraokeGold),
+                    )
+                }
+            }
                                 IconButton(
                                     onClick = { DesktopIslandFeed.toggleLyricsVisible() },
                                     modifier = Modifier.size(32.dp),
@@ -391,6 +421,22 @@ internal fun DesktopIsland(
                                         )
                                     }
                                 }
+                    if (karaokeState.enabled) {
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            Icons.Rounded.Mic,
+                            contentDescription = null,
+                            tint = KaraokeGold,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Spacer(Modifier.width(3.dp))
+                        Text(
+                            "${(karaokeState.vocal * 100).toInt()}%",
+                            color = KaraokeGold,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                             }
                         }
                     }
@@ -400,7 +446,8 @@ internal fun DesktopIsland(
                     Box(Modifier.align(Alignment.CenterHorizontally)) {
                         when (val open = dropdown) {
                             IslandDropdown.OUTPUT -> OutputDropdownPanel(onClose = { dropdown = null })
-                            IslandDropdown.QUEUE -> QueueDropdownPanel(playback, onClose = { dropdown = null })
+                            IslandDropdown.KARAOKE -> DesktopKaraokePanel(Modifier.width(330.dp), compact = true)
+                    IslandDropdown.QUEUE -> QueueDropdownPanel(playback, onClose = { dropdown = null })
                             null -> Unit
                         }
                     }
@@ -415,7 +462,7 @@ internal fun DesktopIsland(
  * dragged or tapped anywhere along its length. Not the thick Material capsule.
  */
 @Composable
-private fun IslandVolumeSlider(level: Float, onLevelChange: (Float) -> Unit, modifier: Modifier = Modifier) {
+internal fun IslandVolumeSlider(level: Float, onLevelChange: (Float) -> Unit, modifier: Modifier = Modifier) {
     var widthPx by remember { mutableStateOf(0) }
     Box(
         modifier
