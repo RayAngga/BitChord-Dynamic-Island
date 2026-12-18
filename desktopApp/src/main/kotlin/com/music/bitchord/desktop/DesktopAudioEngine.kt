@@ -695,6 +695,7 @@ class DesktopPlaybackEngine(
      * restarts its queue.
      */
     private var framesWritten = 0L
+    private var karaokeLatencyApplied = false
 
     /**
      * Whether the player has already moved to the incoming song. Set halfway through a blend,
@@ -753,6 +754,32 @@ class DesktopPlaybackEngine(
         }
         if (count == 0) return
 
+        // Karaoke cut on the current deck only, before blend/EQ/stretch.
+        // Bypassed while a crossfade/automix mix runs or speed is not 1x;
+        // the 4096-frame StemCut latency is held back from the reported
+        // position so lyrics stay in sync with what is heard.
+        val karaokeFrameStart =
+            playhead.at(framesWritten) * sink.format.sampleRate / 1_000_000L
+        val karaokeApplied = DesktopKaraoke.process(
+            block = block,
+            count = count,
+            channels = sink.format.channels,
+            sampleRate = sink.format.sampleRate,
+            trackId = track.song.videoId,
+            trackFrameStart = karaokeFrameStart,
+            mixing = fadeRemaining > 0 || isSmartMixInProgress() || track.tempo != null,
+            speed = playbackSpeed * track.tempoRate.toFloat(),
+        )
+        if (karaokeApplied != karaokeLatencyApplied) {
+            val latencyUs =
+                DesktopKaraoke.LATENCY_FRAMES * 1_000_000L / sink.format.sampleRate
+            playhead.change(
+                frame = framesWritten,
+                usPerFrame = usPerFrame(track),
+                skippedUs = if (karaokeApplied) -latencyUs.toDouble() else latencyUs.toDouble(),
+            )
+            karaokeLatencyApplied = karaokeApplied
+        }
         val (blended, blendedCount) = blend(track, block, count)
         val quiet = silence?.also { it.enabled = skipSilenceEnabled }
         val skippedBefore = quiet?.skippedFrames ?: 0L
@@ -1406,6 +1433,16 @@ class DesktopPlaybackEngine(
             return
         }
         val positionMs = (playhead.at(sink.framesPlayed()) / 1_000).coerceAtLeast(0)
+        DesktopKaraoke.onTrackSnapshot(
+            DesktopKaraoke.TrackSnapshot(
+                id = track.song.videoId,
+                stream = track.stream,
+                durationSeconds = _state.value.durationMs / 1_000.0,
+                positionUs = positionMs * 1_000L,
+                playing = !paused,
+                mixing = fadeRemaining > 0 || isSmartMixInProgress(),
+            )
+        )
         // Taken with the reading, here on the audio thread: see DesktopPlaybackState.
         val sampledAt = System.nanoTime()
         if (_state.value.song?.videoId != track.song.videoId) return
