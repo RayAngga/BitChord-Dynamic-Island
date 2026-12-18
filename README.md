@@ -32,6 +32,7 @@ Fork BitChord (Kotlin/JVM, berbasis v1.8) khusus Windows dengan **Mode Poni (Dyn
 - Menutup jendela utama (tombol merah) membuat jendela **difoto, lalu fotonya menyusut di tengah layar dan terbang ke posisi poni**; mengklik poni membuat jendela **melebar kembali**. Poni hanya tampil saat jendela utama tersembunyi, dan tetap aktif (lirik berjalan terus) selama aplikasi hidup di tray.
 - Poni tidak muncul sebagai jendela terpisah di Alt-Tab.
 - Update full otomatis di dalam aplikasi (download + install senyap, lalu aplikasi dibuka lagi), dan halaman **Diagnostik** di Pengaturan untuk menyalin log poni saat ada masalah.
+- **Karaoke** — turunkan vokal atau atur level Drum/Bass/Lainnya secara real-time dari panel lirik dan poni; model SCNet 25,6 MB diunduh sekali saat pertama dinyalakan (tidak dibundel di installer) dan diverifikasi SHA-256
 
 ### Cara mengaktifkan Mode Poni
 
@@ -59,6 +60,7 @@ Sejak versi 1.9.1, Mode Poni **menyala secara bawaan** pada pemasangan baru. Mat
 
 ## Riwayat versi
 
+- **1.9.4** — fitur Karaoke: pemisahan stem SCNet 4 jalur (Vokal/Drum/Bass/Lainnya) di panel lirik dan poni, model diunduh sekali dengan verifikasi SHA-256, mati otomatis di lagu berikutnya
 - **1.9.3** — Area klik poni diperbaiki: jendela poni kini sebesar pil/kartu/dropdown saja, jadi klik di samping pil standby tembus ke aplikasi di belakangnya; animasi buka jendela utama kini memakai snapshot jendela utama dari saat ditutup — mulai kecil di posisi poni di atas layar lalu terbang turun ke tengah sambil membesar dengan rasio aspek jendela utama sampai ukuran penuh; pengaman posisi poni agar selalu di dalam layar monitor terpilih, plus halaman **Diagnostik** di Pengaturan (info mesin + log poni di %APPDATA%\BitChord\logs yang bisa disalin dari dalam aplikasi) untuk laporan poni tidak muncul di Windows 10; dan update full otomatis di dalam aplikasi — klik Unduh mengunduh setup.exe di latar belakang dengan progress, verifikasi SHA-256/ukuran, install senyap, lalu aplikasi dibuka lagi sebagai versi baru (unduh manual via browser tetap ada sebagai fallback). Build khusus Windows 10 (`*-windows10-x64-setup.exe`, render perangkat lunak/CPU) kini tersedia - pakai itu kalau poni tidak muncul di Windows 10.
 - **1.9.2** — Animasi morph snapshot dua tahap (foto jendela menyusut di tempat lalu terbang ke poni, dan sebaliknya); volume dan lirik poni kini berjalan dari level aplikasi, lirik langsung berganti mengikuti lagu; poni melebar baru dengan slider volume, pengalih output audio, saklar lirik, dan daftar putar; pemilih monitor untuk poni di Pengaturan.
 

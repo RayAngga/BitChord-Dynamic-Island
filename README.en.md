@@ -32,6 +32,7 @@ BitChord-Dynamic-Island is a Windows-only fork of BitChord (Kotlin/JVM, based on
 - Closing the main window (red button) **snapshots the window; the snapshot shrinks at screen center, then flies up to the island position**; clicking the island **expands the window back**. The island is only visible while the main window is hidden, and it stays live (lyrics keep scrolling) while the app runs in the tray.
 - The island does not appear as a separate window in Alt-Tab.
 - Full automatic in-app updates (download + silent install, then the app reopens), and a **Diagnostics** section in Settings to copy the island log when something is wrong.
+- **Karaoke** — lower the vocals or adjust Drums/Bass/Other levels in real time from the lyrics panel and the island; the 25.6 MB SCNet model downloads once on first use (not bundled in the installer) and is verified by SHA-256
 
 ### How to enable Dynamic Island Mode
 
@@ -59,6 +60,7 @@ Since version 1.9.1, Dynamic Island Mode is **enabled by default** on fresh inst
 
 ### Changelog
 
+- **1.9.4** — Karaoke: 4-stem SCNet separation (Vocals/Drums/Bass/Other) in the lyrics panel and the island, one-time model download verified by SHA-256, turns itself off on the next track
 - **1.9.3** — Island click area fixed: the island window is now only as big as the pill/card/dropdown, so clicks beside the standby pill pass through to the app behind it; the main-window open animation now uses the main-window snapshot taken when it was hidden — starting small at the island position at the top of the screen, then flying down to the centre while growing at the main window aspect ratio to full size; an island position guard keeps the pill inside the chosen monitor, plus a **Diagnostics** section in Settings (machine info + island log in %APPDATA%\BitChord\logs, copyable from inside the app) for the Windows 10 no-island report; and full automatic in-app updates — Download fetches setup.exe in the background with progress, verifies SHA-256/size, installs silently, and reopens the app as the new version (manual browser download remains as a fallback). A dedicated Windows 10 build (`*-windows10-x64-setup.exe`, software/CPU rendering) is now available - use it if the island does not appear on Windows 10.
 - **1.9.2** — Two-stage snapshot morph (the window photo shrinks in place, then flies to the island, and back); island volume and lyrics now run at the application level, lyrics now switch immediately with the track; wider island with a volume slider, audio output picker, lyrics toggle, and queue; monitor picker for the island in Settings.
 
