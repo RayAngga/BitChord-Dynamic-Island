@@ -138,7 +138,9 @@ class DesktopKaraokeTest {
         masks.seedComputeSeconds = 6.5
         masks.playheadAt(0.0)
         assertTrue(masks.step())
-        assertEquals(listOf(1), requested)
+        // Adaptive seed: 6.5s/window is near the 7.3s step, so the first
+        // window jumps further ahead (index 2) to build a deeper buffer.
+        assertEquals(listOf(2), requested)
     }
 
     @Test

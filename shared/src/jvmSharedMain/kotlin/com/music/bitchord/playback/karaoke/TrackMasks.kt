@@ -84,6 +84,8 @@ class TrackMasks(private val compute: (index: Int) -> Result) : KaraokeMaskSourc
         }
     }
 
+    fun hasMaskAt(seconds: Double): Boolean = windowFor(seconds) != null
+
     override fun sharesAt(trackSample: Long, sampleRate: Int, channel: Int, into: FloatArray): Boolean {
         val seconds = trackSample.toDouble() / sampleRate
         wantedSeconds = seconds
@@ -109,25 +111,29 @@ class TrackMasks(private val compute: (index: Int) -> Result) : KaraokeMaskSourc
      * sink already past what is done, the three from where it will be once one more is.
      */
     private fun neededIndices(): IntRange {
-        if (windowFor(wantedSeconds) != null) {
-            val first = indexAt(wantedSeconds)
-            return first..first + 2
+        // A window already computed ahead (even if the sink has not reached
+        // it yet) anchors the schedule: keep computing contiguously after
+        // it instead of jumping further ahead and leaving a hole behind.
+        val ahead = windows.entries.filter { it.value.endSeconds > wantedSeconds }.minOfOrNull { it.key }
+        if (ahead != null) {
+            val first = maxOf(indexAt(wantedSeconds), ahead)
+            return first until first + lookaheadWindows
         }
         // Nothing under the playhead: start far enough ahead that the
         // first window is still playing when the second one lands. The
         // first is ready at wanted + compute, the second at wanted +
-        // 2 * compute, so the first must not end before then. Starting
+        // seedFactor(compute) * compute, so the first must not end before then. Starting
         // at the window that merely contains wanted + compute (the old
         // rule) left only its tail usable and opened a fail-open gap
         // before every following window: the audible putus-putus.
         val compute = maxOf(computeSeconds, seedComputeSeconds)
         val earliestStart =
-            wantedSeconds + 2 * compute - SEGMENT_SECONDS + BUFFER_SAFETY_SECONDS
+            wantedSeconds + seedFactor(compute) * compute - SEGMENT_SECONDS + BUFFER_SAFETY_SECONDS
         val first = maxOf(
             indexAt(wantedSeconds),
             ceil(earliestStart / STEP_SECONDS).toInt(),
         )
-        return first..first + 2
+        return first until first + lookaheadWindows
     }
 
     /** The window a frame at [seconds] reads, by index. */
@@ -140,6 +146,37 @@ class TrackMasks(private val compute: (index: Int) -> Result) : KaraokeMaskSourc
         val own = windows[k]?.takeIf { seconds >= it.startSeconds && seconds < it.endSeconds }
         val earlier = windows[k - 1]?.takeIf { seconds >= it.startSeconds && seconds < it.endSeconds - EDGE_SECONDS }
         return if (own != null && (seconds - own.startSeconds >= EDGE_SECONDS || earlier == null)) own else earlier ?: own
+    }
+
+    @Volatile var lookaheadWindows: Int = 3
+        private set
+
+    /** Grow the lookahead when a measured window (decode+infer) nears or
+     * exceeds the step: more windows are queued ahead and the resync seed
+     * jumps further, trading a longer first gap for a longer unbroken run.
+     * Shrinks back when windows are comfortably fast. Returns the value. */
+    fun adaptLookahead(totalSeconds: Double): Int {
+        lookaheadWindows = when {
+            totalSeconds > STEP_SECONDS * 0.85 -> minOf(12, lookaheadWindows + 2)
+            totalSeconds < STEP_SECONDS * 0.6 -> maxOf(3, lookaheadWindows - 1)
+            else -> lookaheadWindows
+        }
+        return lookaheadWindows
+    }
+
+    private fun seedFactor(compute: Double): Double = when {
+        compute > STEP_SECONDS -> 4.0
+        compute > STEP_SECONDS * 0.85 -> 3.0
+        else -> 2.0
+    }
+
+    /** Seconds of contiguous mask already computed ahead of [positionSeconds]. */
+    fun bufferAheadSeconds(positionSeconds: Double): Double {
+        var end = positionSeconds
+        for (window in windows.values.sortedBy { it.startSeconds }) {
+            if (window.startSeconds <= end + EDGE_SECONDS && window.endSeconds > end) end = window.endSeconds
+        }
+        return (end - positionSeconds).coerceAtLeast(0.0)
     }
 
     companion object {

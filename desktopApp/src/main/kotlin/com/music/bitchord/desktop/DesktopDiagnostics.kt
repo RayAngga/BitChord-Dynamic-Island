@@ -125,6 +125,7 @@ internal fun DiagnosticsSettingsRow() {
     var copied by remember { mutableStateOf(false) }
     val info = remember { DesktopDiagnostics.machineInfo() }
     val log = remember { DesktopDiagnostics.latestLog() }
+    val karaokeLog = remember { DesktopKaraokeLog.latest() }
     Column(Modifier.fillMaxWidth().padding(vertical = 13.dp)) {
         Text(
             DesktopStrings["d_diagnostics", "Diagnostik"],
@@ -144,6 +145,8 @@ internal fun DiagnosticsSettingsRow() {
                     .verticalScroll(rememberScrollState()),
             ) {
                 Text(info, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                Text("karaoke.log: " + DesktopKaraokeLog.file().absolutePath, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                Text(karaokeLog.ifBlank { DesktopStrings["d_karaoke_log_empty", "Belum ada log karaoke."] }, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                 Text(
                     log.ifBlank {
                         DesktopStrings["d_diagnostics_empty", "Belum ada log poni."]
@@ -156,10 +159,13 @@ internal fun DiagnosticsSettingsRow() {
         Spacer(Modifier.height(8.dp))
         OutlinedButton(
             onClick = {
-                copied = DesktopDiagnostics.copyToClipboard(info + log)
+                copied = DesktopDiagnostics.copyToClipboard(info + log + "\n--- karaoke.log (" + DesktopKaraokeLog.file().absolutePath + ") ---\n" + karaokeLog)
             },
         ) {
             Text(DesktopStrings["d_copy_log", "Salin log"])
+        }
+        OutlinedButton(onClick = { copied = DesktopDiagnostics.copyToClipboard(karaokeLog) }) {
+            Text(DesktopStrings["d_copy_karaoke_log", "Salin log karaoke"])
         }
         if (copied) {
             Text(

@@ -76,6 +76,14 @@ object DesktopKaraoke {
     @Volatile private var generation = 0
     @Volatile private var benchmarkPassed = false
     @Volatile private var benchmarkMillis = 0L
+    @Volatile private var sinkSampleRate = 0
+    @Volatile private var lastWindowIndex = -1
+    @Volatile private var lastDecodeMs = 0L
+    @Volatile private var lastInferMs = 0L
+    @Volatile private var lastTotalMs = 0L
+    @Volatile private var failOpenSinceMs = 0L
+    @Volatile private var inFailOpen = false
+    @Volatile private var firstWindowTotalMs = -1L
     @Volatile private var workerThread: Thread? = null
     // One decoder reused across windows of a track, plus the 0.5 s tail
     // the next window overlaps. Opening and seeking a fresh network
@@ -147,6 +155,7 @@ object DesktopKaraoke {
     }
 
     private fun disableInternal(status: DesktopKaraokeStatus, error: String?) {
+        val heapAfter = DesktopKaraokeLog.heapMb(); log("session end status=$status heapUsedMb=${heapAfter.first} heapMaxMb=${heapAfter.second} firstWindowTotalMs=$firstWindowTotalMs"); firstWindowTotalMs = -1; inFailOpen = false
         enabled = false
         generation++
         // Wake the worker now instead of letting it finish the current
@@ -299,6 +308,7 @@ object DesktopKaraoke {
     }
 
     private fun log(message: String) {
+        DesktopKaraokeLog.log(message)
         try {
             val file = DesktopDiagnostics.logFile()
             file.parentFile?.mkdirs()
@@ -335,7 +345,10 @@ object DesktopKaraoke {
         var separator: StemSeparator? = null
         try {
             if (!enabled || gen != generation) return
-            separator = StemSeparator({ modelFile().absolutePath }, threads = karaokeThreads())
+                    val cores = Runtime.getRuntime().availableProcessors()
+        val heapBefore = DesktopKaraokeLog.heapMb()
+        log("session start cores=$cores ortThreads=${karaokeThreads(cores)} benchmarkMs=$benchmarkMillis gateMs=$BENCHMARK_LIMIT_MILLIS decodeAllowanceSec=$DECODE_ALLOWANCE_SECONDS sinkSampleRate=$sinkSampleRate decoderSampleRate=${StemSeparator.RATE.toInt()} heapUsedMb=${heapBefore.first} heapMaxMb=${heapBefore.second}")
+        separator = StemSeparator({ modelFile().absolutePath }, threads = karaokeThreads())
             if (!benchmarkPassed) {
                 if (!runBenchmark(separator)) {
                     if (gen == generation) {
@@ -375,7 +388,10 @@ object DesktopKaraoke {
                         else DesktopKaraokeStatus.Preparing,
                     )
                 }
-                if (!trackMasks.step()) Thread.sleep(120)
+                if (trackMasks.step()) {
+                        val lookahead = trackMasks.adaptLookahead(lastTotalMs / 1000.0)
+                        log(DesktopKaraokeLog.windowLine(lastWindowIndex, lastDecodeMs, lastInferMs, lastTotalMs, (TrackMasks.STEP_SECONDS * 1000).toLong(), trackMasks.bufferAheadSeconds(positionSeconds), lookahead))
+                    } else Thread.sleep(120)
             }
         } catch (error: Throwable) {
             if (gen == generation && enabled) {
@@ -405,6 +421,7 @@ object DesktopKaraoke {
         durationSeconds: Double,
         index: Int,
     ): TrackMasks.Result {
+        val windowStartNs = System.nanoTime()
         val startSeconds = index * TrackMasks.STEP_SECONDS
         if (durationSeconds > 0.0 && startSeconds >= durationSeconds) {
             return TrackMasks.Result.PastEnd
@@ -475,8 +492,18 @@ object DesktopKaraoke {
             if (failure is InterruptedException) throw failure
             return TrackMasks.Result.Failed
         }
+        val decodeDoneNs = System.nanoTime()
         val result = separator.separate(left, right)
             ?: return TrackMasks.Result.Failed
+                val totalMs = (System.nanoTime() - windowStartNs) / 1_000_000
+        lastWindowIndex = index
+        lastDecodeMs = (decodeDoneNs - windowStartNs) / 1_000_000
+        lastTotalMs = totalMs
+        lastInferMs = totalMs - lastDecodeMs
+        if (firstWindowTotalMs < 0) {
+            firstWindowTotalMs = totalMs
+            log("first-window totalMs=$totalMs decodeMs=$lastDecodeMs inferMs=$lastInferMs benchmarkMs=$benchmarkMillis stepMs=${(TrackMasks.STEP_SECONDS * 1000).toLong()} sustainable=${totalMs <= TrackMasks.STEP_SECONDS * 1000}")
+        }
         return TrackMasks.Result.Ready(TrackMasks.Window(startSeconds, result.stems))
     }
 
@@ -502,6 +529,17 @@ object DesktopKaraoke {
      * 4096-frame StemCut latency is in the signal path, so the engine can
      * hold its reported position back by the same amount.
      */
+    private fun noteFailOpen(covered: Boolean, positionSec: Double) {
+        if (!covered && !inFailOpen) {
+            inFailOpen = true
+            failOpenSinceMs = System.currentTimeMillis()
+            DesktopKaraokeLog.log(DesktopKaraokeLog.failOpenLine(positionSec, 0, false))
+        } else if (covered && inFailOpen) {
+            inFailOpen = false
+            DesktopKaraokeLog.log(DesktopKaraokeLog.failOpenLine(positionSec, System.currentTimeMillis() - failOpenSinceMs, true))
+        }
+    }
+
     fun process(
         block: FloatArray,
         count: Int,
@@ -533,6 +571,12 @@ object DesktopKaraoke {
         cut.levels[2] = otherLevel
         cut.levels[3] = vocalLevel
         val currentMasks = masks
+        if (sampleRate != sinkSampleRate) {
+            sinkSampleRate = sampleRate
+            DesktopKaraokeLog.log("sink sampleRate=$sampleRate decoderSampleRate=${StemSeparator.RATE.toInt()} blockFrames=$frames")
+        }
+        val positionSec = trackFrameStart.toDouble() / sampleRate
+        noteFailOpen(currentMasks != null && maskTrackId == trackId && currentMasks.hasMaskAt(positionSec), positionSec)
         cut.process(block, frames, cutOutput) { sample, channel, into ->
             currentMasks != null && maskTrackId == trackId &&
                 currentMasks.sharesAt(sample, sampleRate, channel, into)

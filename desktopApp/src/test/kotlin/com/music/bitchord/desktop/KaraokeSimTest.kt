@@ -13,7 +13,7 @@ assumeTrue(System.getenv("KARAOKE_SIM") == "1")
 val model = System.getenv("KARAOKE_MODEL") ?: "/tmp/model.onnx"
 val delayMs = (System.getenv("KARAOKE_DELAY_MS") ?: "0").toLong()
 val threads = (System.getenv("KARAOKE_THREADS") ?: "2").toInt()
-val sr = 44100; val seconds = 75
+val sr = (System.getenv("KARAOKE_SR") ?: "44100").toInt(); val seconds = (System.getenv("KARAOKE_SECONDS") ?: "75").toInt()
 val left = FloatArray(sr * seconds); val right = FloatArray(sr * seconds)
 for (i in left.indices) { val t = i.toDouble() / sr; val v = (0.3 * sin(2 * PI * 220 * t) + 0.2 * sin(2 * PI * 440 * t) + 0.15 * sin(2 * PI * (300 + 200 * sin(2 * PI * 0.1 * t)) * t)).toFloat(); left[i] = v; right[i] = v * 0.9f }
 println("SIM rssBeforeMb=" + rssMb())
@@ -33,8 +33,8 @@ windowMs.add((System.nanoTime() - began) / 1000000)
 println("SIM window=" + index + " startSec=" + startSec + " totalMs=" + windowMs.last() + " inferMs=" + result.millis)
 TrackMasks.Result.Ready(TrackMasks.Window(startSec, result.stems))
 }
-masks.seedComputeSeconds = 7.5; val stop = java.util.concurrent.atomic.AtomicBoolean(false)
-val worker = Thread { while (stop.get() == false) { if (masks.step() == false) Thread.sleep(50) } }
+masks.seedComputeSeconds = (System.getenv("KARAOKE_SEED") ?: "7.5").toDouble(); val stop = java.util.concurrent.atomic.AtomicBoolean(false)
+val worker = Thread { while (stop.get() == false) { if (masks.step()) masks.adaptLookahead((windowMs.lastOrNull() ?: 0L) / 1000.0) else Thread.sleep(50) } }
 val t0 = System.nanoTime(); worker.start()
 var firstReadyAt = -1.0; var failOpen = 0.0; var gaps = 0; var inGap = false
 var maxGap = 0.0; var gapStart = 0.0; var maxJump = 0.0
@@ -60,7 +60,7 @@ println("SIM rssDuringMb=" + rssMb())
 separator.close()
 System.gc(); Thread.sleep(500); System.gc()
 println("SIM firstReadyAt=" + firstReadyAt + " failOpenAfterReadySec=" + failOpen + " gaps=" + gaps + " maxGapSec=" + maxGap + " maxShareJump=" + maxJump)
-println("SIM windows=" + windowMs.size + " windowMs=" + windowMs)
+println("SIM sr=$sr delayMs=$delayMs seed=${masks.seedComputeSeconds} lookahead=${masks.lookaheadWindows} windows=" + windowMs.size + " windowMs=" + windowMs)
 println("SIM rssAfterCloseMb=" + rssMb())
 }
 }
