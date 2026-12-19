@@ -758,8 +758,10 @@ class DesktopPlaybackEngine(
         // Bypassed while a crossfade/automix mix runs or speed is not 1x;
         // the 4096-frame StemCut latency is held back from the reported
         // position so lyrics stay in sync with what is heard.
-        val karaokeFrameStart =
-            playhead.at(framesWritten) * sink.format.sampleRate / 1_000_000L
+            // Input position of this block: peek (at() would forget heard segments)
+            // plus the karaoke latency the heard playhead was shifted back by.
+            val karaokeFrameStart = playhead.peek(framesWritten) * sink.format.sampleRate / 1_000_000L +
+                if (karaokeLatencyApplied) DesktopKaraoke.latencyFrames(sink.format.sampleRate) else 0
         val karaokeApplied = DesktopKaraoke.process(
             block = block,
             count = count,
@@ -772,7 +774,7 @@ class DesktopPlaybackEngine(
         )
         if (karaokeApplied != karaokeLatencyApplied) {
             val latencyUs =
-                DesktopKaraoke.LATENCY_FRAMES * 1_000_000L / sink.format.sampleRate
+                DesktopKaraoke.latencyFrames(sink.format.sampleRate) * 1_000_000L / sink.format.sampleRate
             playhead.change(
                 frame = framesWritten,
                 usPerFrame = usPerFrame(track),

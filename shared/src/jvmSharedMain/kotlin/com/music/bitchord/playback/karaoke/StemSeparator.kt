@@ -45,6 +45,10 @@ class StemSeparator(
 
     @Volatile private var session: OrtSession? = null
     private val lock = Any()
+    // Reused across windows: a fresh 11 MB direct buffer per window kept the
+    // native allocator (and the Windows working set) growing.
+    private var inputBuffer: ByteBuffer? = null
+    private var paddedScratch: FloatArray? = null
 
     private fun session(): OrtSession? {
         session?.let { return it }
@@ -73,7 +77,7 @@ class StemSeparator(
             setCPUArenaAllocator(false)
             setMemoryPatternOptimization(false)
         }
-        return OrtEnvironment.getEnvironment().createSession(path, options)
+        return options.use { OrtEnvironment.getEnvironment().createSession(path, it) }
     }
 
     /** Lets the model go, with the memory it holds. The next [separate] opens it again. */
@@ -81,6 +85,8 @@ class StemSeparator(
         synchronized(lock) {
             runCatching { session?.close() }
             session = null
+            inputBuffer = null
+            paddedScratch = null
         }
     }
 
@@ -93,7 +99,7 @@ class StemSeparator(
         val active = session() ?: return null
         val started = System.currentTimeMillis()
         return runCatching {
-            val input = ByteBuffer.allocateDirect(4 * BINS * FRAMES * Float.SIZE_BYTES).order(ByteOrder.nativeOrder())
+            val input = (inputBuffer ?: ByteBuffer.allocateDirect(4 * BINS * FRAMES * 4).order(ByteOrder.nativeOrder()).also { inputBuffer = it }).apply { clear() }
             val spectrum = input.asFloatBuffer()
             spectrumOf(left, 0, spectrum)
             spectrumOf(right, 1, spectrum)
@@ -128,7 +134,7 @@ class StemSeparator(
     private fun spectrumOf(samples: FloatArray, channel: Int, into: java.nio.FloatBuffer) {
         // The segment zero-padded to PADDED_SAMPLES, then reflect-padded by FFT / 2 each side.
         val half = FFT / 2
-        val padded = FloatArray(PADDED_SAMPLES + FFT)
+        val padded = (paddedScratch ?: FloatArray(PADDED_SAMPLES + FFT).also { paddedScratch = it }).apply { fill(0f) }
         fun at(i: Int) = if (i < samples.size) samples[i] else 0f
         for (i in 0 until PADDED_SAMPLES) padded[half + i] = at(i)
         for (i in 1..half) {

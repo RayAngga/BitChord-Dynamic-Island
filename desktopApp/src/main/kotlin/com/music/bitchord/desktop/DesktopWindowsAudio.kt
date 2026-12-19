@@ -91,6 +91,14 @@ internal object DesktopWindowsAudio {
     @JvmStatic private external fun nativeClose()
     @JvmStatic private external fun nativeDeviceName(): String
     @JvmStatic private external fun nativeLastError(): String
+    @JvmStatic external fun nativeWorkingSetBytes(): Long
+    @JvmStatic external fun nativeTrimWorkingSet()
+
+    /** RSS in bytes, or -1 when the native library is unavailable. */
+    fun workingSetBytes(): Long = runCatching { if (available) nativeWorkingSetBytes() else -1L }.getOrDefault(-1L)
+
+    /** Return freed native pages to Windows after a karaoke session closes. */
+    fun trimWorkingSet() { runCatching { if (available) nativeTrimWorkingSet() } }
 
     private const val LIBRARY = "bitchord_window"
 }

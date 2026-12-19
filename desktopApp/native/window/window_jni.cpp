@@ -4,6 +4,7 @@
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <psapi.h>
 #include <audioclient.h>
 #include <dwmapi.h>
 #include <functiondiscoverykeys_devpkey.h>
@@ -881,6 +882,19 @@ Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeLastError(JNIEnv* env,
     return env->NewString(
         reinterpret_cast<const jchar*>(g_audio_error.c_str()),
         static_cast<jsize>(g_audio_error.size()));
+}
+
+JNIEXPORT jlong JNICALL
+Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeWorkingSetBytes(JNIEnv*, jclass) {
+    PROCESS_MEMORY_COUNTERS counters{};
+    counters.cb = sizeof(counters);
+    if (!K32GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters))) return -1;
+    return static_cast<jlong>(counters.WorkingSetSize);
+}
+
+JNIEXPORT void JNICALL
+Java_com_music_bitchord_desktop_DesktopWindowsAudio_nativeTrimWorkingSet(JNIEnv*, jclass) {
+    K32EmptyWorkingSet(GetCurrentProcess());
 }
 
 }  // extern "C"

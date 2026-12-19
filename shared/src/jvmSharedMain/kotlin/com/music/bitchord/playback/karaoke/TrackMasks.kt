@@ -91,16 +91,27 @@ class TrackMasks(private val compute: (index: Int) -> Result) : KaraokeMaskSourc
         wantedSeconds = seconds
         val window = windowFor(seconds) ?: return false
         val stems = window.stems
-        val frame = ((seconds - window.startSeconds) * MODEL_FPS).roundToInt()
-        if (frame !in 0 until stems.frames) return false
-        // The cut's bins are at the stream's rate, the model's at 44.1 kHz: each takes the
-        // model bin nearest its frequency.
-        val scale = sampleRate / MODEL_RATE
-        val bins = StemSeparator.BINS
+        // Fractional model frame, linearly interpolated in time and frequency:
+        // nearest-frame/nearest-bin steps chopped the gain at hop rate.
+        val frameF = (seconds - window.startSeconds) * MODEL_FPS
+        if (frameF < -0.5 || frameF > stems.frames - 0.5) return false
+        val frame0 = frameF.toInt().coerceIn(0, stems.frames - 1)
+        val frame1 = (frame0 + 1).coerceAtMost(stems.frames - 1)
+        val frameMix = (frameF - frame0).coerceIn(0.0, 1.0).toFloat()
+        val bins = into.size / StemSeparator.STEMS
+        // Sink bin frequency -> model bin, with cutFft = 2 * (bins - 1).
+        val scale = sampleRate / MODEL_RATE * (StemSeparator.BINS - 1).toDouble() / (bins - 1)
         for (bin in 0 until bins) {
-            val source = (bin * scale + 0.5).toInt().coerceAtMost(bins - 1)
+            val sourceF = (bin * scale).coerceAtMost((StemSeparator.BINS - 1).toDouble())
+            val source0 = sourceF.toInt()
+            val source1 = (source0 + 1).coerceAtMost(StemSeparator.BINS - 1)
+            val sourceMix = (sourceF - source0).toFloat()
             for (stem in 0 until StemSeparator.STEMS) {
-                into[stem * bins + bin] = stems.share(stem, channel, source, frame) / 255f
+                val a0 = stems.share(stem, channel, source0, frame0)
+                val a = a0 + (stems.share(stem, channel, source1, frame0) - a0) * sourceMix
+                val b0 = stems.share(stem, channel, source0, frame1)
+                val b = b0 + (stems.share(stem, channel, source1, frame1) - b0) * sourceMix
+                into[stem * bins + bin] = (a + (b - a) * frameMix) / 255f
             }
         }
         return true

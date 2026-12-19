@@ -114,6 +114,11 @@ private fun desktopMain() = application {
             if (!DesktopWindowBackdrop.available) {
                 composeWindow.background = java.awt.Color.BLACK
                 composeWindow.contentPane.background = java.awt.Color.BLACK
+            } else {
+                // Explicit clear background: the AWT default can show as a
+                // magenta band until DWM material replaces the first paint.
+                composeWindow.background = java.awt.Color(0, 0, 0, 0)
+                composeWindow.contentPane.background = java.awt.Color(0, 0, 0, 0)
             }
             // AWT measures this in device pixels while Compose's window state is in dp. Keeping
             // the scale in the conversion makes the usable minimum consistent on every display.
@@ -133,6 +138,18 @@ private fun desktopMain() = application {
             )
             if (DesktopPlatform.isWindows && DesktopWindowsFrame.install(composeWindow.title)) {
                 DesktopWindowBackdrop.apply()
+            }
+            // First paint: size re-assert + native frame/backdrop install can
+            // leave the Compose surface unpainted (magenta band, black box)
+            // until a minimize/resize. Force the repaint that resize would do.
+            composeWindow.invalidate()
+            composeWindow.contentPane.revalidate()
+            composeWindow.repaint()
+            composeWindow.contentPane.repaint()
+            javax.swing.SwingUtilities.invokeLater {
+                composeWindow.contentPane.revalidate()
+                composeWindow.repaint()
+                composeWindow.contentPane.repaint()
             }
         }
         val actions = remember {

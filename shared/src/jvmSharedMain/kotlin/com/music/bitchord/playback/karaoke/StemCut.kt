@@ -1,142 +1,137 @@
 package com.music.bitchord.playback.karaoke
 
-import com.music.bitchord.playback.karaoke.StemSeparator.Companion.BINS
-import com.music.bitchord.playback.karaoke.StemSeparator.Companion.STEMS
-import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.PI
 
 /**
- * Karaoke's mixer: sets drums, bass, other and vocals to their own levels in a stream of
- * interleaved PCM, frame by frame, from each stem's share of every bin ([StemSeparator]).
- * Each bin keeps `Σ level · share / Σ share` of itself, so at every level 1 it keeps all of
- * itself, and a stem at 0 takes away the part of each bin the model gave it.
- *
- * A periodic Hann of [FFT] samples every [HOP], frame `f` centred on sample `f * HOP`, the
- * grid the shares are on. Resynthesis windows again and overlap-adds; four Hann² a
- * quarter-frame apart sum to exactly 1.5, which is divided out.
- *
- * Output is the input [LATENCY] samples later. Wherever the last four frames were all left
- * untouched (no shares yet, or every level at 1) the output is that delayed input itself
- * rather than its resynthesis, so Karaoke at 100% is the original audio bit for bit.
+ * Streaming STFT stem cut at the sink sample rate. The FFT size scales with the
+ * rate family so the analysis window keeps the model duration (~93 ms) and the
+ * hop keeps the model step (~23 ms) at 44.1/48/88.2/96/176.4/192/384 kHz;
+ * only the mask (produced at 44.1 kHz) is mapped by frequency and time.
+ * Per-bin gain is one-pole smoothed across hops so mask steps cannot chop the
+ * music at hop rate. Latency is exactly [fftSize] sink frames.
  */
-class StemCut(private val channels: Int = 2) {
-    /** The sliders, in [StemSeparator]'s stem order: 1 as recorded, 0 gone. */
-    val levels = FloatArray(STEMS) { 1f }
-
-    /** The levels actually in use, gliding toward [levels] a frame at a time. */
-    val applied = FloatArray(STEMS) { 1f }
-
+class StemCut(private val channels: Int, val sampleRate: Int = 44_100) {
+    val fftSize: Int = fftSizeFor(sampleRate)
+    val hop: Int = fftSize / 4
+    val bins: Int = fftSize / 2 + 1
+    val latencyFrames: Int = fftSize
+    val levels = FloatArray(StemSeparator.STEMS) { 1f }
+    private val applied = FloatArray(StemSeparator.STEMS) { 1f }
+    private val window = FloatArray(fftSize) { (0.5 - 0.5 * cos(2.0 * PI * it / fftSize)).toFloat() }
+    private val history = Array(channels) { FloatArray(fftSize) }
+    private val sum = Array(channels) { FloatArray(fftSize) }
+    private val ready = Array(channels) { FloatArray(hop) }
+    private val re = FloatArray(fftSize)
+    private val im = FloatArray(fftSize)
+    private val shares = FloatArray(StemSeparator.STEMS * bins)
+    private val gain = Array(channels) { FloatArray(bins) { 1f } }
+    private val gainReady = BooleanArray(channels)
     private var position = 0L
     private var filled = 0
     private var cutFrames = 0
-    private val history = Array(channels) { FloatArray(FFT) }
-    private val sum = Array(channels) { FloatArray(FFT) }
-    private val ready = Array(channels) { FloatArray(HOP) }
-    private val re = FloatArray(FFT)
-    private val im = FloatArray(FFT)
-    private val shares = FloatArray(STEMS * BINS)
+    var resets = 0
+        private set
+    var lastCentreSample = 0L
+        private set
 
-    /** Forgets everything; the next sample in is track sample [startSample] (after a seek). */
-    fun reset(startSample: Long = 0) {
-        position = startSample
+    fun reset(startFrame: Long) {
+        for (c in 0 until channels) {
+            history[c].fill(0f); sum[c].fill(0f); ready[c].fill(0f); gain[c].fill(1f); gainReady[c] = false
+        }
+        levels.copyInto(applied)
+        position = startFrame
         filled = 0
         cutFrames = 0
-        levels.copyInto(applied)
-        for (c in 0 until channels) {
-            history[c].fill(0f)
-            sum[c].fill(0f)
-            ready[c].fill(0f)
-        }
+        resets++
     }
 
-    /**
-     * Processes [frames] interleaved frames from [input] into [output]. [sharesAt] fills one
-     * channel's shares, [STEMS] runs of [BINS] each in 0..1, for the frame centred on a track
-     * sample, or returns false when it has none for it yet; that frame then passes untouched.
-     */
     fun process(
-        input: FloatArray,
+        block: FloatArray,
         frames: Int,
         output: FloatArray,
-        sharesAt: (centreSample: Long, channel: Int, into: FloatArray) -> Boolean,
+        sharesAt: (sample: Long, channel: Int, into: FloatArray) -> Boolean,
     ) {
-        for (i in 0 until frames) {
+        var index = 0
+        for (frame in 0 until frames) {
             for (c in 0 until channels) {
-                history[c][FFT - HOP + filled] = input[i * channels + c]
-                output[i * channels + c] = ready[c][filled]
+                output[index] = ready[c][filled]
+                history[c][fftSize - hop + filled] = block[index]
+                index++
             }
-            if (++filled == HOP) {
+            filled++
+            if (filled == hop) {
                 filled = 0
-                position += HOP
+                position += hop
                 frame(sharesAt)
             }
         }
     }
 
     private fun frame(sharesAt: (Long, Int, FloatArray) -> Boolean) {
-        var untouched = true
-        for (s in 0 until STEMS) {
-            val step = levels[s] - applied[s]
-            applied[s] = if (abs(step) < SETTLED) levels[s] else applied[s] + step * GLIDE
-            if (applied[s] != 1f) untouched = false
-        }
-        val centre = position - FFT / 2
+        for (s in levels.indices) applied[s] += (levels[s] - applied[s]) * GLIDE
+        val centre = position - fftSize / 2
+        lastCentreSample = centre
+        val untouched = applied.all { it > 0.999f }
         var cut = false
         for (c in 0 until channels) {
             val x = history[c]
             val acc = sum[c]
             if (!untouched && sharesAt(centre, c, shares)) {
                 cut = true
-                for (t in 0 until FFT) {
-                    re[t] = x[t] * WINDOW[t]
-                    im[t] = 0f
-                }
+                for (t in 0 until fftSize) { re[t] = x[t] * window[t]; im[t] = 0f }
                 KaraokeFft.transform(re, im, inverse = false)
-                for (k in 0 until BINS) {
+                val g = gain[c]
+                for (bin in 0 until bins) {
                     var kept = 0f
                     var total = 0f
-                    for (s in 0 until STEMS) {
-                        val share = shares[s * BINS + k]
+                    for (s in 0 until StemSeparator.STEMS) {
+                        val share = shares[s * bins + bin]
                         kept += applied[s] * share
                         total += share
                     }
-                    val keep = if (total > 0f) kept / total else 1f
-                    re[k] *= keep
-                    im[k] *= keep
+                    val target = if (total > 1e-6f) (kept / total).coerceIn(0f, 1f) else 1f
+                    g[bin] = if (gainReady[c]) g[bin] + (target - g[bin]) * GAIN_SMOOTH else target
+                    re[bin] *= g[bin]
+                    im[bin] *= g[bin]
+                    if (bin in 1 until fftSize / 2) {
+                        re[fftSize - bin] *= g[bin]
+                        im[fftSize - bin] *= g[bin]
+                    }
                 }
-                for (k in 1 until FFT / 2) {
-                    re[FFT - k] = re[k]
-                    im[FFT - k] = -im[k]
-                }
+                gainReady[c] = true
                 KaraokeFft.transform(re, im, inverse = true)
-                for (t in 0 until FFT) acc[t] += re[t] * WINDOW[t] / OVERLAP
+                for (t in 0 until fftSize) acc[t] += window[t] * re[t] / OVERLAP
             } else {
-                for (t in 0 until FFT) acc[t] += x[t] * WINDOW[t] * WINDOW[t] / OVERLAP
+                gainReady[c] = false
+                for (t in 0 until fftSize) acc[t] += x[t] * window[t] * window[t] / OVERLAP
             }
         }
-        if (cut) cutFrames = FFT / HOP
+        cutFrames = if (cut) cutFrames + 1 else 0
         for (c in 0 until channels) {
-            // The block leaving now is covered by this frame and the three before it.
-            (if (cutFrames > 0) sum[c] else history[c]).copyInto(ready[c], 0, 0, HOP)
-            sum[c].copyInto(sum[c], 0, HOP, FFT)
-            sum[c].fill(0f, FFT - HOP, FFT)
-            history[c].copyInto(history[c], 0, HOP, FFT)
+            val acc = sum[c]
+            val x = history[c]
+            if (cutFrames > fftSize / hop) {
+                for (t in 0 until hop) ready[c][t] = acc[t]
+            } else {
+                for (t in 0 until hop) ready[c][t] = x[t]
+            }
+            acc.copyInto(acc, 0, hop, fftSize)
+            acc.fill(0f, fftSize - hop, fftSize)
+            x.copyInto(x, 0, hop, fftSize)
         }
-        if (cutFrames > 0) cutFrames--
     }
 
     companion object {
-        const val FFT = StemSeparator.FFT
-        const val HOP = StemSeparator.HOP
-
-        /** Samples between a sample going in and the same sample coming out. */
-        const val LATENCY = FFT
-
-        private const val OVERLAP = 1.5f
+        const val LATENCY = 4096
         private const val GLIDE = 0.5f
-        private const val SETTLED = 0.01f
-
-        private val WINDOW = FloatArray(FFT) { (0.5 - 0.5 * cos(2 * PI * it / FFT)).toFloat() }
+        private const val GAIN_SMOOTH = 0.35f
+        private const val OVERLAP = 1.5f
+        fun fftSizeFor(sampleRate: Int): Int = when {
+            sampleRate >= 352_800 -> 32_768
+            sampleRate >= 176_400 -> 16_384
+            sampleRate >= 88_200 -> 8_192
+            else -> 4_096
+        }
     }
 }

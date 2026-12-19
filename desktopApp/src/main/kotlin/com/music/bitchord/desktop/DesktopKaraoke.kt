@@ -51,6 +51,7 @@ object DesktopKaraoke {
     const val MODEL_SHA256 =
         "2b7ea1b451dc18a4c51d25ffbd4e4b3d4570bd9a1798425ba421f05b29abede5"
     const val LATENCY_FRAMES = StemCut.LATENCY
+    fun latencyFrames(sampleRate: Int): Int = StemCut.fftSizeFor(sampleRate)
     // A window must be inferred well inside the 7.3 s step to stay ahead.
     // Inference alone must leave room for decode inside the 7.3 s
     // window step; 6.5 s passed PCs whose total per window then
@@ -155,7 +156,7 @@ object DesktopKaraoke {
     }
 
     private fun disableInternal(status: DesktopKaraokeStatus, error: String?) {
-        val heapAfter = DesktopKaraokeLog.heapMb(); log("session end status=$status heapUsedMb=${heapAfter.first} heapMaxMb=${heapAfter.second} firstWindowTotalMs=$firstWindowTotalMs"); firstWindowTotalMs = -1; inFailOpen = false
+        val heapAfter = DesktopKaraokeLog.heapMb(); log("session end status=$status heapUsedMb=${heapAfter.first} heapMaxMb=${heapAfter.second} rssMb=${DesktopKaraokeLog.rssMb()} firstWindowTotalMs=$firstWindowTotalMs"); firstWindowTotalMs = -1; inFailOpen = false
         enabled = false
         generation++
         // Wake the worker now instead of letting it finish the current
@@ -412,6 +413,8 @@ object DesktopKaraoke {
             // towards the pre-karaoke baseline instead of staying at the
             // karaoke peak until some later allocation forces a GC.
             System.gc()
+                DesktopWindowsAudio.trimWorkingSet()
+                DesktopKaraokeLog.log("session closed rssMb=${DesktopKaraokeLog.rssMb()} heapUsedMb=${DesktopKaraokeLog.heapMb().first}")
         }
     }
 
@@ -518,7 +521,7 @@ object DesktopKaraoke {
 
 
     // Audio-thread stage. Only touched from the playback engine thread.
-    private val cut = StemCut(channels = 2)
+    private var cut = StemCut(channels = 2, sampleRate = 44_100)
     private var cutOutput = FloatArray(0)
     private var cutTrackId: String? = null
     private var cutNextFrame = 0L
@@ -560,8 +563,10 @@ object DesktopKaraoke {
         if (frames <= 0) return false
         if (cutOutput.size < count) cutOutput = FloatArray(count)
         if (cutTrackId != trackId || cutSampleRate != sampleRate ||
-            abs(trackFrameStart - cutNextFrame) > frames + 4096L
+            abs(trackFrameStart - cutNextFrame) > frames + cut.latencyFrames
         ) {
+            if (cutSampleRate != sampleRate) cut = StemCut(channels = 2, sampleRate = sampleRate)
+            DesktopKaraokeLog.log("cut reset rate=$sampleRate fft=${cut.fftSize} hop=${cut.hop} latencyFrames=${cut.latencyFrames} trackFrameStart=$trackFrameStart cutNextFrame=$cutNextFrame offsetFrames=${trackFrameStart - cutNextFrame}")
             cut.reset(trackFrameStart)
             cutTrackId = trackId
             cutSampleRate = sampleRate
@@ -573,7 +578,7 @@ object DesktopKaraoke {
         val currentMasks = masks
         if (sampleRate != sinkSampleRate) {
             sinkSampleRate = sampleRate
-            DesktopKaraokeLog.log("sink sampleRate=$sampleRate decoderSampleRate=${StemSeparator.RATE.toInt()} blockFrames=$frames")
+            DesktopKaraokeLog.log("sink sampleRate=$sampleRate decoderSampleRate=${StemSeparator.RATE.toInt()} blockFrames=$frames cutFft=${cut.fftSize} cutHop=${cut.hop} cutLatencyFrames=${cut.latencyFrames}")
         }
         val positionSec = trackFrameStart.toDouble() / sampleRate
         noteFailOpen(currentMasks != null && maskTrackId == trackId && currentMasks.hasMaskAt(positionSec), positionSec)

@@ -33,9 +33,9 @@ internal class DesktopPlayhead {
      */
     fun change(frame: Long, usPerFrame: Double, skippedUs: Double = 0.0) {
         val last = segments.lastOrNull() ?: return reset(frame, skippedUs.toLong(), usPerFrame)
-        if (skippedUs <= 0.0 && usPerFrame == last.usPerFrame) return
+        if (skippedUs == 0.0 && usPerFrame == last.usPerFrame) return
         val at = maxOf(frame, last.frame)
-        val sourceUs = last.sourceUs + (at - last.frame) * last.usPerFrame + skippedUs.coerceAtLeast(0.0)
+        val sourceUs = last.sourceUs + (at - last.frame) * last.usPerFrame + skippedUs
         if (at == last.frame) segments.removeLast()
         segments.addLast(Segment(at, sourceUs, usPerFrame))
         // Bounded by how many writes fit in the sink's queue; this is only a backstop.

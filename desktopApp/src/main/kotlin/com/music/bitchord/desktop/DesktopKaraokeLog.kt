@@ -64,6 +64,7 @@ internal object DesktopKaraokeLog {
     }.getOrDefault("")
 
     /** JVM heap in use / max, MB; -1 when the runtime cannot say. */
+    fun rssMb(): Long = DesktopWindowsAudio.workingSetBytes().let { if (it < 0) -1 else it / (1024 * 1024) }
     fun heapMb(): Pair<Long, Long> = runCatching {
         val runtime = Runtime.getRuntime()
         val used = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L)
