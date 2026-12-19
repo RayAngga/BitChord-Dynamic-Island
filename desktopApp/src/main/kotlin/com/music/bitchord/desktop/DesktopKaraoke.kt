@@ -525,6 +525,7 @@ object DesktopKaraoke {
     private var cutOutput = FloatArray(0)
     private var cutTrackId: String? = null
     private var cutNextFrame = 0L
+private var lastCutLogSec = -100.0
     private var cutSampleRate = 0
 
     /**
@@ -566,7 +567,7 @@ object DesktopKaraoke {
             abs(trackFrameStart - cutNextFrame) > frames + cut.latencyFrames
         ) {
             if (cutSampleRate != sampleRate) cut = StemCut(channels = 2, sampleRate = sampleRate)
-            DesktopKaraokeLog.log("cut reset rate=$sampleRate fft=${cut.fftSize} hop=${cut.hop} latencyFrames=${cut.latencyFrames} trackFrameStart=$trackFrameStart cutNextFrame=$cutNextFrame offsetFrames=${trackFrameStart - cutNextFrame}")
+            DesktopKaraokeLog.log("cut reset rate=$sampleRate fft=${cut.fftSize} hop=${cut.hop} latencyFrames=${cut.latencyFrames} trackFrameStart=$trackFrameStart cutNextFrame=$cutNextFrame vocal=${vocalLevel} prevTrack=${cutTrackId} prevRate=${cutSampleRate} offsetFrames=${trackFrameStart - cutNextFrame}")
             cut.reset(trackFrameStart)
             cutTrackId = trackId
             cutSampleRate = sampleRate
@@ -587,6 +588,7 @@ object DesktopKaraoke {
                 currentMasks.sharesAt(sample, sampleRate, channel, into)
         }
         System.arraycopy(cutOutput, 0, block, 0, count)
+if (positionSec - lastCutLogSec >= 5.0) { lastCutLogSec = positionSec; DesktopKaraokeLog.log("cut stats pos=$positionSec vocal=$vocalLevel drums=$drumsLevel bass=$bassLevel other=$otherLevel meanGain=${cut.lastMeanGain} vocalShare=${cut.lastVocalShare} centre=${cut.lastCentreSample} trackFrameStart=$trackFrameStart") }
         cutNextFrame = trackFrameStart + frames
         return true
     }

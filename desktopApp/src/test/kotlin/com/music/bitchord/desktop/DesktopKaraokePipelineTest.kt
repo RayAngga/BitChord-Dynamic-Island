@@ -81,4 +81,33 @@ class DesktopKaraokePipelineTest {
         val heard = playhead.peek(960)
         assertTrue(heard in 930_000..940_000, "heard=$heard")
     }
+    @Test fun gainAttackIsFastWhenVocalAppears() {
+        val cut = StemCut(channels = 2, sampleRate = 48_000)
+        cut.levels[3] = 0f
+        cut.reset(0)
+        var vocal = false
+        val block = FloatArray(960 * 2) { 0.2f }
+        val out = FloatArray(960 * 2)
+        repeat(30) {
+            cut.process(block, 960, out) { _, _, into ->
+                into.fill(0f)
+                val bins = into.size / 4
+                val stem = if (vocal) 3 else 2
+                for (bin in 0 until bins) into[stem * bins + bin] = 1f
+                true
+            }
+        }
+        assertTrue(cut.lastMeanGain > 0.9f, "music gain=${cut.lastMeanGain}")
+        vocal = true
+        repeat(3) {
+            cut.process(block, 960, out) { _, _, into ->
+                into.fill(0f)
+                val bins = into.size / 4
+                for (bin in 0 until bins) into[3 * bins + bin] = 1f
+                true
+            }
+        }
+        assertTrue(cut.lastMeanGain < 0.05f, "vocal gain=${cut.lastMeanGain}")
+        assertTrue(cut.lastVocalShare > 0.99f)
+    }
 }

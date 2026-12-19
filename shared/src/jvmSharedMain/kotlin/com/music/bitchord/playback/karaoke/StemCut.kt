@@ -33,16 +33,18 @@ class StemCut(private val channels: Int, val sampleRate: Int = 44_100) {
     var resets = 0
         private set
     var lastCentreSample = 0L
+    var lastMeanGain = 1f
         private set
+var lastVocalShare = 0f
 
     fun reset(startFrame: Long) {
         for (c in 0 until channels) {
-            history[c].fill(0f); sum[c].fill(0f); ready[c].fill(0f); gain[c].fill(1f); gainReady[c] = false
+            history[c].fill(0f); sum[c].fill(0f); ready[c].fill(0f); gain[c].fill(1f); 
         }
         levels.copyInto(applied)
         position = startFrame
         filled = 0
-        cutFrames = 0
+        cutFrames = 0; gainReady.fill(false)
         resets++
     }
 
@@ -91,7 +93,7 @@ class StemCut(private val channels: Int, val sampleRate: Int = 44_100) {
                         total += share
                     }
                     val target = if (total > 1e-6f) (kept / total).coerceIn(0f, 1f) else 1f
-                    g[bin] = if (gainReady[c]) g[bin] + (target - g[bin]) * GAIN_SMOOTH else target
+                    g[bin] = if (gainReady[c] && target >= g[bin]) g[bin] + (target - g[bin]) * GAIN_SMOOTH else target
                     re[bin] *= g[bin]
                     im[bin] *= g[bin]
                     if (bin in 1 until fftSize / 2) {
@@ -100,14 +102,16 @@ class StemCut(private val channels: Int, val sampleRate: Int = 44_100) {
                     }
                 }
                 gainReady[c] = true
+lastMeanGain = g.average().toFloat()
+lastVocalShare = shares.copyOfRange(3*bins,4*bins).average().toFloat()
                 KaraokeFft.transform(re, im, inverse = true)
                 for (t in 0 until fftSize) acc[t] += window[t] * re[t] / OVERLAP
             } else {
-                gainReady[c] = false
+                
                 for (t in 0 until fftSize) acc[t] += x[t] * window[t] * window[t] / OVERLAP
             }
         }
-        cutFrames = if (cut) cutFrames + 1 else 0
+        cutFrames = if (cut) cutFrames + 1 else maxOf(0, cutFrames - 1)
         for (c in 0 until channels) {
             val acc = sum[c]
             val x = history[c]

@@ -60,6 +60,7 @@ Since version 1.9.1, Dynamic Island Mode is **enabled by default** on fresh inst
 
 ### Changelog
 
+- **1.9.7** — Karaoke: mask gain smoothing is now asymmetric (instant attack when vocals appear, release stays smooth) so vocals no longer leak through the symmetric smoothing from 1.9.6, a single missing mask frame no longer cancels the effect for several hops, and `karaoke.log` now records the slider levels reaching the DSP, mean gain, and vocal share every 5 seconds.
 - **1.9.6** — Karaoke: mask gain is now interpolated (time+frequency) and smoothed per bin, StemCut FFT/hop scale with the output sample rate (44.1–384 kHz) so the window duration matches the model, playhead latency compensation is actually applied, inference buffers are reused + Windows working set is trimmed after the session closes (heap+RSS log), and the main window is force-repainted after frame/backdrop install so it no longer shows broken on first launch.
 - **1.9.5** — Karaoke: diagnostic `karaoke.log` in the logs folder (cores/ORT threads, benchmark, sink/decoder sample rates, per-window decode+inference time vs the 7.3s step, buffer depth, fail-open events, JVM heap) + Copy karaoke log button in Settings > Diagnostics; adaptive mask lookahead grows when a window total nears/exceeds the step so the buffer runs deeper without stutter.
 - **1.9.4** — Karaoke: 4-stem SCNet separation (Vocals/Drums/Bass/Other) in the lyrics panel and the island, one-time model download verified by SHA-256, turns itself off on the next track
